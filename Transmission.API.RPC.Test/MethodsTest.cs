@@ -15,7 +15,7 @@ namespace Transmission.API.RPC.Test
         const string HOST = "http://192.168.1.50:9091/transmission/rpc";
         const string SESSION_ID = "";
 
-        Client client = new Client(HOST, SESSION_ID);
+        Client client = new Client(HOST, SESSION_ID, null, null, null);
 
         #region Torrent Test
 
@@ -28,7 +28,7 @@ namespace Transmission.API.RPC.Test
             var fstream = File.OpenRead(FILE_PATH);
             byte[] filebytes = new byte[fstream.Length];
             fstream.Read(filebytes, 0, Convert.ToInt32(fstream.Length));
-            
+
 			string encodedData = Convert.ToBase64String(filebytes);
 
 			//The path relative to the server (priority than the metadata)
@@ -42,7 +42,7 @@ namespace Transmission.API.RPC.Test
             };
 
             var newTorrentInfo = client.TorrentAdd(torrent);
-			
+
 			Assert.IsNotNull(newTorrentInfo);
 			Assert.IsTrue(newTorrentInfo.Id != 0);
         }
@@ -134,7 +134,7 @@ namespace Transmission.API.RPC.Test
 			Assert.IsNotNull(info);
 			Assert.IsNotNull(info.Version);
 		}
-		
+
 		[TestMethod]
         public void ChangeSessionTest()
         {
@@ -152,7 +152,7 @@ namespace Transmission.API.RPC.Test
 
 			//Check new speed limit
 			Assert.AreEqual(newSessionInformation.SpeedLimitUp, 100);
-            
+
 			//Restore speed limit
             newSessionInformation.SpeedLimitUp = oldSpeedLimit;
 

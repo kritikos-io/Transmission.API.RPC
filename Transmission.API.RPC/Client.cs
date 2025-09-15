@@ -3,6 +3,7 @@ using System.Text;
 using Transmission.API.RPC.Entity;
 using Transmission.API.RPC.Arguments;
 using System.IO;
+using System.Net.Http;
 using System.Xml.Linq;
 
 namespace Transmission.API.RPC
@@ -12,6 +13,7 @@ namespace Transmission.API.RPC
     /// </summary>
     public partial class Client : ITransmissionClient, ITransmissionClientAsync
     {
+        private readonly HttpClient _httpClient;
         private readonly string _authorization;
         private readonly bool _needAuthorization;
 
@@ -58,6 +60,34 @@ namespace Transmission.API.RPC
         {
             this.Url = url;
             this.SessionID = sessionID;
+
+            if (!String.IsNullOrWhiteSpace(login))
+            {
+                var authBytes = Encoding.UTF8.GetBytes(login + ":" + password);
+                var encoded = Convert.ToBase64String(authBytes);
+
+                this._authorization = "Basic " + encoded;
+                this._needAuthorization = true;
+            }
+        }
+
+        /// <summary>
+        /// Initialize client
+        /// <example>For example
+        /// <code>
+        /// new Transmission.API.RPC.Client("https://website.com:9091/transmission/rpc")
+        /// </code>
+        /// </example>
+        /// </summary>
+        /// <param name="url">URL to Transmission RPC API. Often it looks like schema://host:port/transmission/rpc </param>
+        /// <param name="sessionID">Session ID</param>
+        /// <param name="login">Login</param>
+        /// <param name="password">Password</param>
+        public Client(string url, string sessionID = null, string login = null, string password = null, HttpClient? httpClient = null)
+        {
+            this.Url = url;
+            this.SessionID = sessionID;
+            _httpClient = httpClient ?? new HttpClient();
 
             if (!String.IsNullOrWhiteSpace(login))
             {
