@@ -88,6 +88,13 @@ use the overload that accepts one:
 var client = new Client("URL", httpClient, "PARAM_SESSION_ID", "PARAM_LOGIN", "PARAM_PASS");
 ```
 
+> [!IMPORTANT]
+> A supplied `HttpClient` keeps its own connection pooling and does **not** inherit the `PooledConnectionLifetime = TimeSpan.Zero` the client applies to the one it builds itself. Transmission aggressively closes keep-alive connections, so without that setting rapid back-to-back requests fail intermittently with `HttpIOException: The response ended prematurely (ResponseEnded)`. This applies to `AddHttpClient` registrations too, where the default lifetime is two minutes.
+
+```C#
+var httpClient = new HttpClient(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.Zero });
+```
+
 Protocol support
 -------------
 

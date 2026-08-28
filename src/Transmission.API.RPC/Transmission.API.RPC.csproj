@@ -1,36 +1,16 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-    <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
 
-        <!-- Identity: kept explicit so the published package id cannot drift with the template. -->
-        <PackageId>Kritikos.Transmission.API.RPC</PackageId>
-        <Description>Async client for Transmission BitTorrent RPC API. Targets .NET 10.</Description>
-        <PackageTags>Transmission;RPC;BitTorrent;Torrent</PackageTags>
-
-        <!-- Attribution: this is a derivative of Beatlegger's MIT-licensed client, so the
-             upstream authors and the MIT terms override the template's Kritikos IO defaults. -->
-        <Authors>Beatlegger, FatihBAKIR, Andreschort, svonidze, Alexandros Kritikos</Authors>
-        <Company>Beatlegger</Company>
-        <Copyright>Copyright © 2019-2026 Beatlegger and Transmission.API.RPC contributors</Copyright>
-        <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
-
-        <RepositoryUrl>https://github.com/kritikos-io/Transmission.API.RPC</RepositoryUrl>
-        <RepositoryType>git</RepositoryType>
-        <PackageProjectUrl>https://github.com/kritikos-io/Transmission.API.RPC</PackageProjectUrl>
-    </PropertyGroup>
-
-    <!-- Microsoft.Sbom.Targets locates the package as "$(PackageId).$(PackageVersion).nupkg",
-         but NuGet strips SemVer build metadata ("+20") from the file name it actually writes.
-         GitVersion puts that metadata into PackageVersion on every untagged commit, so packing
-         a branch fails with MSB3932. GitVersion_SemVer is the same version without metadata. -->
-    <Target Name="StripPackageVersionBuildMetadata"
-            AfterTargets="GetVersion"
-            Condition="'$(GitVersion_SemVer)' != ''">
-        <PropertyGroup>
-            <PackageVersion>$(GitVersion_SemVer)</PackageVersion>
-        </PropertyGroup>
-    </Target>
+  <PropertyGroup Label="Package">
+    <Description>Async client for Transmission BitTorrent RPC API. Targets .NET 10.</Description>
+    <PackageTags>Transmission;RPC;BitTorrent;Torrent</PackageTags>
+    <Authors>Beatlegger, FatihBAKIR, Andreschort, svonidze, Alexandros Kritikos</Authors>
+    <Copyright>Copyright © 2019-2026 Beatlegger and Transmission.API.RPC contributors</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+  </PropertyGroup>
 
 </Project>

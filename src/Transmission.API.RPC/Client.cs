@@ -71,7 +71,13 @@ public class Client : ITransmissionClient
   /// Initialize client with a custom <see cref="HttpClient"/>.
   /// </summary>
   /// <param name="url">URL to Transmission RPC API. Often it looks like schema://host:port/transmission/rpc. </param>
-  /// <param name="httpClient">Custom HttpClient instance (if null, a new instance is created).</param>
+  /// <param name="httpClient">
+  /// Custom HttpClient instance, or <see langword="null"/> to build one internally.
+  /// A supplied instance keeps its own connection pooling: it does not inherit the
+  /// internal <c>PooledConnectionLifetime = TimeSpan.Zero</c>. Transmission aggressively
+  /// closes keep-alive connections, so without that setting rapid back-to-back requests
+  /// fail intermittently with <c>HttpIOException: ResponseEnded</c>.
+  /// </param>
   /// <param name="sessionID">Session ID.</param>
   /// <param name="login">Login.</param>
   /// <param name="password">Password.</param>

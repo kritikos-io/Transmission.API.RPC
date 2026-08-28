@@ -59,9 +59,12 @@ await client.TorrentRemoveAsync(new int[] { added.ID }, deleteData: false);
 ## Custom HttpClient
 
 ```csharp
-var httpClient = new HttpClient();
+var httpClient = new HttpClient(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.Zero });
 var client = new Client("URL", httpClient, login: "PARAM_LOGIN", password: "PARAM_PASS");
 ```
+
+> [!IMPORTANT]
+> A supplied `HttpClient` keeps its own connection pooling and does **not** inherit the `PooledConnectionLifetime = TimeSpan.Zero` the client applies to the one it builds itself. Transmission aggressively closes keep-alive connections, so without that setting rapid back-to-back requests fail intermittently with `HttpIOException: The response ended prematurely (ResponseEnded)`. This applies to `AddHttpClient` registrations too, where the default lifetime is two minutes.
 
 ## Protocol support
 
