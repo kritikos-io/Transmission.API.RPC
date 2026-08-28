@@ -1,0 +1,34 @@
+<Solution>
+  <Folder Name="/Assets/">
+    <File Path="icon.png" />
+    <File Path="LICENSE" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/Configuration/">
+    <File Path=".editorconfig" />
+    <File Path=".gitattributes" />
+    <File Path=".gitignore" />
+    <File Path=".globalconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Build.targets" />
+    <File Path="Directory.Packages.props" />
+    <File Path="Directory.Packages.template.props" />
+    <File Path="GitVersion.yml" />
+    <File Path="global.json" />
+    <File Path="nuget.config" />
+    <File Path="stylecop.json" />
+    <File Path="testconfig.json" />
+  </Folder>
+  <Folder Name="/samples/">
+    <File Path="samples\Directory.Build.props" />
+  </Folder>
+  <Folder Name="/src/">
+    <File Path="src\Directory.Build.props" />
+    <File Path="src\Directory.Build.targets" />
+    <Project Path="src\Transmission.API.RPC\Transmission.API.RPC.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <File Path="tests\Directory.Build.props" />
+    <Project Path="tests\Transmission.API.RPC.Tests\Transmission.API.RPC.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -21,7 +21,7 @@ WORKDIR /source
 
 FROM sdk AS restore
 
-COPY --link .editorconfig .globalconfig global.json icon.png nuget.config *.slnx *.sln *.sln.DotSettings stylecop.json testconfig.json xunit.runner.json ./
+COPY --link .editorconfig .globalconfig global.json icon.png nuget.config *.slnx *.sln.DotSettings stylecop.json testconfig.json ./
 COPY --link --parents ./**Directory*.props ./**Directory.*.targets ./
 COPY --link --parents ./**.csproj ./**/packages.lock.json ./
 RUN ls -lR .
