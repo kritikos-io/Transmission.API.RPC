@@ -40,7 +40,7 @@ public class SessionSettings : ArgumentsBase
   public bool AlternativeSpeedTimeEnabled
   {
     get { return GetValue<bool>("alt-speed-time-enabled"); }
-    set { this["bandwidthPriority"] = value; }
+    set { this["alt-speed-time-enabled"] = value; }
   }
 
   /// <summary>
