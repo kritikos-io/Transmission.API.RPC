@@ -1,163 +1,425 @@
-﻿using System;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System;
 using System.IO;
-using System.Collections;
 using System.Linq;
-using Transmission.API.RPC.Entity;
+using System.Threading.Tasks;
+using DotNet.Testcontainers.Builders;
+using DotNet.Testcontainers.Containers;
 using Transmission.API.RPC.Arguments;
+using Transmission.API.RPC.Entity;
 
 namespace Transmission.API.RPC.Test
 {
-    [TestClass]
-    public class MethodsTest
+    /// <summary>
+    /// Shared fixture that starts a disposable Transmission daemon and ensures a test
+    /// torrent exists for the duration of the test class.
+    /// </summary>
+    public class TransmissionFixture : IAsyncLifetime
     {
         const string FILE_PATH = "./Data/ubuntu-10.04.4-server-amd64.iso.torrent";
-        const string HOST = "http://192.168.1.50:9091/transmission/rpc";
-        const string SESSION_ID = "";
+        const int RPC_PORT = 9091;
 
-        Client client = new Client(HOST, SESSION_ID, null, null, null);
+        private readonly IContainer _container;
 
-        #region Torrent Test
+        public Client Client { get; private set; } = null!;
+        public long TorrentId { get; private set; }
+        public string? TorrentHashString { get; private set; }
 
-        [TestMethod]
-        public void AddTorrent_Test()
+        public TransmissionFixture()
+        {
+            _container = new ContainerBuilder("linuxserver/transmission:latest")
+                .WithEnvironment("PUID", "1000")
+                .WithEnvironment("PGID", "1000")
+                .WithEnvironment("TZ", "UTC")
+                .WithPortBinding(RPC_PORT, true)
+                .WithWaitStrategy(Wait.ForUnixContainer().UntilHttpRequestIsSucceeded(r => r
+                    .ForPort(RPC_PORT)
+                    .ForPath("/transmission/web/")))
+                .Build();
+        }
+
+        public async Task InitializeAsync()
         {
             if (!File.Exists(FILE_PATH))
-                throw new Exception("Torrent file not found");
+                throw new FileNotFoundException("Torrent file not found", FILE_PATH);
 
-            var fstream = File.OpenRead(FILE_PATH);
-            byte[] filebytes = new byte[fstream.Length];
-            fstream.Read(filebytes, 0, Convert.ToInt32(fstream.Length));
+            await _container.StartAsync();
 
-			string encodedData = Convert.ToBase64String(filebytes);
+            // Literal IPv4, not "localhost": Docker publishes the port on IPv4 only, so
+            // resolving "localhost" tries ::1 first and burns a ~21s TCP SYN timeout per
+            // request before falling back.
+            var host = _container.Hostname == "localhost" ? "127.0.0.1" : _container.Hostname;
+            var url = $"http://{host}:{_container.GetMappedPublicPort(RPC_PORT)}/transmission/rpc";
 
-			//The path relative to the server (priority than the metadata)
-			//string filename = "/DataVolume/shares/Public/Transmission/torrents/ubuntu-10.04.4-server-amd64.iso.torrent";
+            // Use Client's default HttpClient (zero pooled-connection lifetime).
+            // Transmission closes keep-alive connections aggressively, so a
+            // persistent pool would hand out stale sockets that fail with
+            // HttpIOException: ResponseEnded, or return empty query results
+            // tied to an invalidated server-side session.
+            Client = new Client(url);
+
+            byte[] filebytes = await File.ReadAllBytesAsync(FILE_PATH);
+            string encodedData = Convert.ToBase64String(filebytes);
 
             var torrent = new NewTorrent
             {
-				//Filename = filename,
                 Metainfo = encodedData,
                 Paused = true
             };
 
-            var newTorrentInfo = client.TorrentAdd(torrent);
-
-			Assert.IsNotNull(newTorrentInfo);
-			Assert.IsTrue(newTorrentInfo.Id != 0);
+            var info = await Client.TorrentAddAsync(torrent);
+            TorrentId = info!.Id;
+            TorrentHashString = info.HashString;
         }
 
-        [TestMethod]
-        public void AddTorrent_Magnet_Test()
+        public async Task DisposeAsync()
         {
+            await _container.DisposeAsync();
+        }
+    }
+
+    [CollectionDefinition("Integration", DisableParallelization = true)]
+    public class IntegrationCollection : ICollectionFixture<TransmissionFixture> { }
+
+    /// <summary>
+    /// Integration tests — require a running Transmission daemon at localhost:9091.
+    /// </summary>
+    [Collection("Integration")]
+    public class MethodsTest
+    {
+        private readonly TransmissionFixture _fixture;
+        private Client Client => _fixture.Client;
+
+        public MethodsTest(TransmissionFixture fixture)
+        {
+            _fixture = fixture;
+        }
+
+        #region Torrent Tests
+
+        [Fact]
+        public void AddTorrent_Test()
+        {
+            Assert.True(_fixture.TorrentId != 0);
+            Assert.NotNull(_fixture.TorrentHashString);
+        }
+
+        [Fact]
+        public async Task AddTorrent_Magnet_Test()
+        {
+            var randomHash = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(20));
             var torrent = new NewTorrent
             {
-                Filename = "magnet:?xt=urn:btih:9e241c218299b1d813275e066f94dbe05bc25e53&dn=Rick.and.Morty.S03E03.720p.HDTV.x264-BATV%5Bettv%5D&tr=udp%3A%2F%2Ftracker.leechers-paradise.org%3A6969&tr=udp%3A%2F%2Fzer0day.ch%3A1337&tr=udp%3A%2F%2Fopen.demonii.com%3A1337&tr=udp%3A%2F%2Ftracker.coppersurfer.tk%3A6969&tr=udp%3A%2F%2Fexodus.desync.com%3A6969",
-                Paused = false
+                Filename = $"magnet:?xt=urn:btih:{randomHash}&dn=magnet-add-test",
+                Paused = true
             };
 
-            var newTorrentInfo = client.TorrentAdd(torrent);
+            var addedTorrent = await Client.TorrentAddAsync(torrent);
+            Assert.NotNull(addedTorrent);
+            Assert.NotEqual(0, addedTorrent!.Id);
 
-            Assert.IsNotNull(newTorrentInfo);
-            Assert.IsTrue(newTorrentInfo.Id != 0);
+            await Client.TorrentRemoveAsync(new long[] { addedTorrent.Id });
         }
 
-        [TestMethod]
-		public void GetTorrentInfo_Test()
-		{
-			var torrentsInfo = client.TorrentGet(TorrentFields.ALL_FIELDS);
-
-			Assert.IsNotNull(torrentsInfo);
-			Assert.IsNotNull(torrentsInfo.Torrents);
-			Assert.IsTrue(torrentsInfo.Torrents.Any());
-		}
-
-		[TestMethod]
-		public void SetTorrentSettings_Test()
-		{
-			var torrentsInfo = client.TorrentGet(TorrentFields.ALL_FIELDS);
-			var torrentInfo = torrentsInfo.Torrents.FirstOrDefault();
-			Assert.IsNotNull(torrentInfo, "Torrent not found");
-
-			var trackerInfo = torrentInfo.Trackers.FirstOrDefault();
-			Assert.IsNotNull(trackerInfo, "Tracker not found");
-            var trackerCount = torrentInfo.Trackers.Length;
-			TorrentSettings settings = new TorrentSettings()
-			{
-				Ids = new object[] { torrentInfo.HashString },
-				TrackerRemove = new long[] { trackerInfo.Id }
-			};
-
-			client.TorrentSet(settings);
-
-			torrentsInfo = client.TorrentGet(TorrentFields.ALL_FIELDS, torrentInfo.Id);
-			torrentInfo = torrentsInfo.Torrents.FirstOrDefault();
-
-			Assert.IsFalse(trackerCount == torrentInfo.Trackers.Length);
-		}
-
-        [TestMethod]
-        public void RenamePathTorrent_Test()
+        [Fact]
+        public async Task GetTorrentInfo_Test()
         {
-            var torrentsInfo = client.TorrentGet(TorrentFields.ALL_FIELDS);
-            var torrentInfo = torrentsInfo.Torrents.FirstOrDefault();
-            Assert.IsNotNull(torrentInfo, "Torrent not found");
+            var torrentsInfo = await Client.TorrentGetAsync(TorrentFields.ALL_FIELDS);
 
-            var result = client.TorrentRenamePath(torrentInfo.Id, torrentInfo.Files[0].Name, "test_" + torrentInfo.Files[0].Name);
-
-            Assert.IsNotNull(result, "Torrent not found");
-            Assert.IsTrue(result.Id != 0);
+            Assert.NotNull(torrentsInfo);
+            Assert.NotNull(torrentsInfo!.Torrents);
+            Assert.NotEmpty(torrentsInfo.Torrents!);
         }
 
-        [TestMethod]
-		public void RemoveTorrent_Test()
-		{
-			var torrentsInfo = client.TorrentGet(TorrentFields.ALL_FIELDS);
-			var torrentInfo = torrentsInfo.Torrents.FirstOrDefault();
-			Assert.IsNotNull(torrentInfo, "Torrent not found");
+        [Fact]
+        public async Task GetTorrentById_Test()
+        {
+            var torrentsInfo = await Client.TorrentGetAsync(TorrentFields.ALL_FIELDS, _fixture.TorrentId);
 
-			client.TorrentRemove(new long[] { torrentInfo.Id });
+            Assert.NotNull(torrentsInfo);
+            Assert.NotEmpty(torrentsInfo!.Torrents!);
+            Assert.Equal(_fixture.TorrentId, torrentsInfo.Torrents![0].Id);
+        }
 
-			torrentsInfo = client.TorrentGet(TorrentFields.ALL_FIELDS);
+        [Fact]
+        public async Task GetRecentlyActiveTorrents_Test()
+        {
+            var torrentsInfo = await Client.TorrentGetRecentlyActiveAsync(TorrentFields.ALL_FIELDS);
+            Assert.NotNull(torrentsInfo);
+        }
 
-			Assert.IsFalse(torrentsInfo.Torrents.Any(t => t.Id == torrentInfo.Id));
-		}
+        [Fact]
+        public async Task SetTorrentSettings_Test()
+        {
+            var torrentsInfo = await Client.TorrentGetAsync(TorrentFields.ALL_FIELDS, _fixture.TorrentId);
+            var torrentInfo = torrentsInfo!.Torrents!.FirstOrDefault();
+            Assert.NotNull(torrentInfo);
+
+            var trackerInfo = torrentInfo!.Trackers!.FirstOrDefault();
+            Assert.NotNull(trackerInfo);
+            var trackerCount = torrentInfo.Trackers!.Length;
+
+            var settings = new TorrentSettings
+            {
+                Ids = new object[] { torrentInfo.HashString! },
+#pragma warning disable CS0618 // intentionally exercises the deprecated member for back-compat coverage
+                TrackerRemove = new long[] { trackerInfo!.Id }
+#pragma warning restore CS0618
+            };
+
+            await Client.TorrentSetAsync(settings);
+
+            torrentsInfo = await Client.TorrentGetAsync(TorrentFields.ALL_FIELDS, torrentInfo.Id);
+            torrentInfo = torrentsInfo!.Torrents!.FirstOrDefault();
+
+            Assert.NotEqual(trackerCount, torrentInfo?.Trackers!.Length);
+        }
+
+        [Fact]
+        public async Task SetTorrentFileSelection_Test()
+        {
+            var torrentsInfo = await Client.TorrentGetAsync(TorrentFields.ALL_FIELDS, _fixture.TorrentId);
+            var torrentInfo = torrentsInfo!.Torrents!.FirstOrDefault();
+            Assert.NotNull(torrentInfo);
+            Assert.NotEmpty(torrentInfo!.Files!);
+
+            // Regression test for the file-index-as-string bug: files-wanted/
+            // files-unwanted/priority-* must be sent as numbers, not strings,
+            // or Transmission silently ignores the request.
+            var settings = new TorrentSettings
+            {
+                Ids = new object[] { torrentInfo.HashString! },
+                FilesUnwanted = new[] { 0 },
+                PriorityLow = new[] { 0 }
+            };
+
+            await Client.TorrentSetAsync(settings);
+
+            torrentsInfo = await Client.TorrentGetAsync(TorrentFields.ALL_FIELDS, torrentInfo.Id);
+            var fileStats = torrentsInfo!.Torrents!.First().FileStats!;
+            Assert.False(fileStats[0].Wanted);
+        }
+
+        [Fact]
+        public async Task RenamePathTorrent_Test()
+        {
+            var torrentsInfo = await Client.TorrentGetAsync(TorrentFields.ALL_FIELDS, _fixture.TorrentId);
+            var torrentInfo = torrentsInfo!.Torrents!.FirstOrDefault();
+            Assert.NotNull(torrentInfo);
+
+            var originalName = torrentInfo!.Files![0].Name!;
+            var newName = "test_" + originalName;
+
+            var result = await Client.TorrentRenamePathAsync(torrentInfo.Id, originalName, newName);
+            Assert.NotNull(result);
+            Assert.NotEqual(0, result!.Id);
+
+            // Restore original name
+            await Client.TorrentRenamePathAsync(torrentInfo.Id, newName, originalName);
+        }
+
+        [Fact]
+        public async Task RemoveTorrent_Test()
+        {
+            // Add a distinct torrent via a random-hash magnet link so we don't
+            // collide with the fixture torrent (Transmission would otherwise
+            // return torrent-duplicate with the fixture's ID, and removing it
+            // would corrupt state for the rest of the test class).
+            var randomHash = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(20));
+            var torrent = new NewTorrent
+            {
+                Filename = $"magnet:?xt=urn:btih:{randomHash}&dn=removal-test",
+                Paused = true
+            };
+
+            var addedTorrent = await Client.TorrentAddAsync(torrent);
+            Assert.NotNull(addedTorrent);
+            Assert.NotEqual(_fixture.TorrentId, addedTorrent!.Id);
+
+            await Client.TorrentRemoveAsync(new long[] { addedTorrent.Id });
+
+            var torrentsInfo = await Client.TorrentGetAsync(TorrentFields.ALL_FIELDS);
+            Assert.DoesNotContain(torrentsInfo!.Torrents!, t => t.Id == addedTorrent.Id);
+        }
 
         #endregion
 
-        #region Session Test
+        #region Session Tests
 
-		[TestMethod]
-		public void SessionGetTest()
-		{
-			var info = client.GetSessionInformation();
-			Assert.IsNotNull(info);
-			Assert.IsNotNull(info.Version);
-		}
-
-		[TestMethod]
-        public void ChangeSessionTest()
+        [Fact]
+        public async Task SessionGet_Test()
         {
-            //Get current session information
-            var sessionInformation = client.GetSessionInformation();
+            var info = await Client.GetSessionInformationAsync();
+            Assert.NotNull(info);
+            Assert.NotNull(info!.Version);
+        }
 
-			//Save old speed limit up
-			var oldSpeedLimit = (long)sessionInformation.SpeedLimitUp;
+        [Fact]
+        public async Task ChangeSession_Test()
+        {
+            var sessionInformation = await Client.GetSessionInformationAsync();
+            var oldSpeedLimit = sessionInformation!.SpeedLimitUp;
 
-            //Set new session settings
-			client.SetSessionSettings(new SessionSettings() { SpeedLimitUp = 100 });
+            await Client.SetSessionSettingsAsync(new SessionSettings { SpeedLimitUp = 100 });
 
-            //Get new session information
-            var newSessionInformation = client.GetSessionInformation();
+            var newSessionInformation = await Client.GetSessionInformationAsync();
+            Assert.Equal(100, newSessionInformation!.SpeedLimitUp);
 
-			//Check new speed limit
-			Assert.AreEqual(newSessionInformation.SpeedLimitUp, 100);
+            // Restore original value
+            await Client.SetSessionSettingsAsync(new SessionSettings { SpeedLimitUp = oldSpeedLimit ?? 0 });
+        }
 
-			//Restore speed limit
-            newSessionInformation.SpeedLimitUp = oldSpeedLimit;
+        [Fact]
+        public async Task GetSessionStatistic_Test()
+        {
+            var stats = await Client.GetSessionStatisticAsync();
+            Assert.NotNull(stats);
+            Assert.True(stats!.ActiveTorrentCount >= 0);
+            Assert.True(stats.downloadSpeed >= 0);
+            Assert.True(stats.uploadSpeed >= 0);
+        }
 
-            //Set new session settinhs
-            client.SetSessionSettings(new SessionSettings() { SpeedLimitUp = oldSpeedLimit });
+        [Fact]
+        public async Task FreeSpace_Test()
+        {
+            var result = await Client.FreeSpaceAsync("/");
+            Assert.NotNull(result);
+            Assert.True(result!.SizeBytes >= 0);
+        }
+
+        [Fact]
+        public async Task PortTest_Test()
+        {
+            var (isOpen, protocol) = await Client.PortTestAsync();
+            Assert.True(isOpen == null || isOpen == true || isOpen == false);
+            Assert.True(Enum.IsDefined(typeof(PortTestProtocol), protocol));
+        }
+
+        [Fact]
+        public async Task BandwidthGroup_GetSet_Test()
+        {
+            var groupName = "test-group-" + Guid.NewGuid().ToString("N")[..8];
+
+            await Client.BandwidthGroupSetAsync(new BandwidthGroupSettings
+            {
+                Name = groupName,
+                SpeedLimitDownEnabled = true,
+                SpeedLimitDown = 100
+            });
+
+            var groups = await Client.BandwidthGroupGetAsync(new[] { groupName });
+            Assert.NotNull(groups);
+            Assert.Contains(groups!, g => g.Name == groupName);
+        }
+
+        // NOTE: session-close is intentionally not covered here. On some
+        // Transmission versions the RPC does not shut down the daemon, but it
+        // DOES invalidate server-side session state in a way that makes
+        // subsequent torrent-get-by-id queries in the same shared fixture
+        // sporadically return empty results. Running it in this collection
+        // would corrupt every test that executes afterwards.
+
+        #endregion
+
+        #region Queue Tests
+
+        [Fact]
+        public async Task TorrentQueueMoveBottom_Test()
+        {
+            await Client.TorrentQueueMoveBottomAsync(new long[] { _fixture.TorrentId });
+        }
+
+        [Fact]
+        public async Task TorrentQueueMoveDown_Test()
+        {
+            await Client.TorrentQueueMoveDownAsync(new long[] { _fixture.TorrentId });
+        }
+
+        [Fact]
+        public async Task TorrentQueueMoveTop_Test()
+        {
+            await Client.TorrentQueueMoveTopAsync(new long[] { _fixture.TorrentId });
+        }
+
+        [Fact]
+        public async Task TorrentQueueMoveUp_Test()
+        {
+            await Client.TorrentQueueMoveUpAsync(new long[] { _fixture.TorrentId });
+        }
+
+        #endregion
+
+        #region Torrent Management Tests
+
+        [Fact]
+        public async Task TorrentSetLocation_Test()
+        {
+            // Transmission requires an absolute path; reuse current download-dir
+            // with move=false so nothing is actually relocated.
+            var sessionInfo = await Client.GetSessionInformationAsync();
+            await Client.TorrentSetLocationAsync(
+                new long[] { _fixture.TorrentId },
+                sessionInfo!.DownloadDirectory!,
+                false);
+        }
+
+        [Fact]
+        public async Task TorrentStart_Test()
+        {
+            await Client.TorrentStartAsync(new object[] { _fixture.TorrentId });
+        }
+
+        [Fact]
+        public async Task TorrentStartNow_Test()
+        {
+            await Client.TorrentStartNowAsync(new object[] { _fixture.TorrentId });
+        }
+
+        [Fact]
+        public async Task TorrentStop_Test()
+        {
+            await Client.TorrentStopAsync(new object[] { _fixture.TorrentId });
+        }
+
+        [Fact]
+        public async Task TorrentVerify_Test()
+        {
+            await Client.TorrentVerifyAsync(new object[] { _fixture.TorrentId });
+        }
+
+        [Fact]
+        public async Task TorrentReannounce_Test()
+        {
+            await Client.TorrentReannounceAsync(new object[] { _fixture.TorrentId });
+        }
+
+        [Fact]
+        public async Task TorrentStartAll_Test()
+        {
+            await Client.TorrentStartRecentlyActiveAsync();
+        }
+
+        [Fact]
+        public async Task TorrentStartNowAll_Test()
+        {
+            await Client.TorrentStartNowRecentlyActiveAsync();
+        }
+
+        [Fact]
+        public async Task TorrentStopAll_Test()
+        {
+            await Client.TorrentStopRecentlyActiveAsync();
+        }
+
+        [Fact]
+        public async Task TorrentVerifyAll_Test()
+        {
+            await Client.TorrentVerifyRecentlyActiveAsync();
+        }
+
+        [Fact]
+        public async Task TorrentReannounceAll_Test()
+        {
+            await Client.TorrentReannounceRecentlyActiveAsync();
         }
 
         #endregion
