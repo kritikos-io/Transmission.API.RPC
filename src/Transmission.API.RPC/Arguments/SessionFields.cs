@@ -2,93 +2,99 @@ namespace Kritikos.Transmission.API.RPC.Arguments;
 
 /// <summary>
 /// Session fields.
+/// <para>
+/// Values are the snake_case spelling introduced with RPC semver 6.0.0
+/// (Transmission 4.1.0). They are translated back to the legacy kebab-case and
+/// camelCase spellings automatically when the client talks the bespoke protocol,
+/// and the legacy spellings are still accepted as input.
+/// </para>
 /// </summary>
 public sealed class SessionFields
 {
   /// <summary>
-  /// alt-speed-down.
+  /// alt_speed_down (legacy alt-speed-down).
   /// </summary>
-  public const string ALTSPEEDDOWN = "alt-speed-down";
+  public const string ALTSPEEDDOWN = "alt_speed_down";
 
   /// <summary>
-  /// alt-speed-enabled.
+  /// alt_speed_enabled (legacy alt-speed-enabled).
   /// </summary>
-  public const string ALTSPEEDENABLED = "alt-speed-enabled";
+  public const string ALTSPEEDENABLED = "alt_speed_enabled";
 
   /// <summary>
-  /// alt-speed-time-begin.
+  /// alt_speed_time_begin (legacy alt-speed-time-begin).
   /// </summary>
-  public const string ALTSPEEDTIMEBEGIN = "alt-speed-time-begin";
+  public const string ALTSPEEDTIMEBEGIN = "alt_speed_time_begin";
 
   /// <summary>
-  /// alt-speed-time-enabled.
+  /// alt_speed_time_enabled (legacy alt-speed-time-enabled).
   /// </summary>
-  public const string ALTSPEEDTIMEENABLED = "alt-speed-time-enabled";
+  public const string ALTSPEEDTIMEENABLED = "alt_speed_time_enabled";
 
   /// <summary>
-  /// alt-speed-time-end.
+  /// alt_speed_time_end (legacy alt-speed-time-end).
   /// </summary>
-  public const string ALTSPEEDTIMEEND = "alt-speed-time-end";
+  public const string ALTSPEEDTIMEEND = "alt_speed_time_end";
 
   /// <summary>
-  /// alt-speed-time-day.
+  /// alt_speed_time_day (legacy alt-speed-time-day).
   /// </summary>
-  public const string ALTSPEEDTIMEDAY = "alt-speed-time-day";
+  public const string ALTSPEEDTIMEDAY = "alt_speed_time_day";
 
   /// <summary>
-  /// alt-speed-up.
+  /// alt_speed_up (legacy alt-speed-up).
   /// </summary>
-  public const string ALTSPEEDUP = "alt-speed-up";
+  public const string ALTSPEEDUP = "alt_speed_up";
 
   /// <summary>
-  /// blocklist-url.
+  /// blocklist_url (legacy blocklist-url).
   /// </summary>
-  public const string BLOCKLISTURL = "blocklist-url";
+  public const string BLOCKLISTURL = "blocklist_url";
 
   /// <summary>
-  /// blocklist-enabled.
+  /// blocklist_enabled (legacy blocklist-enabled).
   /// </summary>
-  public const string BLOCKLISTENABLED = "blocklist-enabled";
+  public const string BLOCKLISTENABLED = "blocklist_enabled";
 
   /// <summary>
-  /// blocklist-size.
+  /// blocklist_size (legacy blocklist-size).
   /// </summary>
-  public const string BLOCKLISTSIZE = "blocklist-size";
+  public const string BLOCKLISTSIZE = "blocklist_size";
 
   /// <summary>
-  /// cache-size-mb.
+  /// cache_size_mib (legacy cache-size-mb; renamed, not just re-spelled).
   /// </summary>
-  public const string CACHESIZEMB = "cache-size-mb";
+  public const string CACHESIZEMB = "cache_size_mib";
 
   /// <summary>
-  /// default-trackers.
+  /// default_trackers (legacy default-trackers).
   /// </summary>
-  public const string DEFAULTTRACKERS = "default-trackers";
+  public const string DEFAULTTRACKERS = "default_trackers";
 
   /// <summary>
-  /// dht-enabled.
+  /// dht_enabled (legacy dht-enabled).
   /// </summary>
-  public const string DHTENABLED = "dht-enabled";
+  public const string DHTENABLED = "dht_enabled";
 
   /// <summary>
-  /// download-dir.
+  /// download_dir (legacy download-dir).
   /// </summary>
-  public const string DOWNLOADDIR = "download-dir";
+  public const string DOWNLOADDIR = "download_dir";
 
   /// <summary>
-  /// download-dir-free-space.
+  /// download_dir_free_space (legacy download-dir-free-space).
   /// </summary>
-  public const string DOWNLOADDIRFREESPACE = "download-dir-free-space";
+  public const string DOWNLOADDIRFREESPACE = "download_dir_free_space";
 
   /// <summary>
-  /// download-queue-size.
+  /// download_queue_size (legacy download-queue-size).
   /// </summary>
-  public const string DOWNLOADQUEUESIZE = "download-queue-size";
+  public const string DOWNLOADQUEUESIZE = "download_queue_size";
 
   /// <summary>
-  /// download-queue-enabled.
+  /// download_queue_enabled (legacy download-queue-enabled).
   /// </summary>
-  public const string DOWNLOADQUEUEENABLED = "download-queue-enabled";
+  public const string DOWNLOADQUEUEENABLED = "download_queue_enabled";
 
   /// <summary>
   /// encryption.
@@ -96,159 +102,164 @@ public sealed class SessionFields
   public const string ENCRYPTION = "encryption";
 
   /// <summary>
-  /// idle-seeding-limit.
+  /// idle_seeding_limit (legacy idle-seeding-limit).
   /// </summary>
-  public const string IDLESEEDINGLIMIT = "idle-seeding-limit";
+  public const string IDLESEEDINGLIMIT = "idle_seeding_limit";
 
   /// <summary>
-  /// idle-seeding-limit-enabled.
+  /// idle_seeding_limit_enabled (legacy idle-seeding-limit-enabled).
   /// </summary>
-  public const string IDLESEEDINGLIMITENABLED = "idle-seeding-limit-enabled";
+  public const string IDLESEEDINGLIMITENABLED = "idle_seeding_limit_enabled";
 
   /// <summary>
-  /// incomplete-dir.
+  /// incomplete_dir (legacy incomplete-dir).
   /// </summary>
-  public const string INCOMPLETEDIR = "incomplete-dir";
+  public const string INCOMPLETEDIR = "incomplete_dir";
 
   /// <summary>
-  /// incomplete-dir-enabled.
+  /// incomplete_dir_enabled (legacy incomplete-dir-enabled).
   /// </summary>
-  public const string INCOMPLETEDIRENABLED = "incomplete-dir-enabled";
+  public const string INCOMPLETEDIRENABLED = "incomplete_dir_enabled";
 
   /// <summary>
-  /// lpd-enabled.
+  /// lpd_enabled (legacy lpd-enabled).
   /// </summary>
-  public const string LPDENABLED = "lpd-enabled";
+  public const string LPDENABLED = "lpd_enabled";
 
   /// <summary>
-  /// peer-limit-global.
+  /// peer_limit_global (legacy peer-limit-global).
   /// </summary>
-  public const string PEERLIMITGLOBAL = "peer-limit-global";
+  public const string PEERLIMITGLOBAL = "peer_limit_global";
 
   /// <summary>
-  /// peer-limit-per-torrent.
+  /// peer_limit_per_torrent (legacy peer-limit-per-torrent).
   /// </summary>
-  public const string PEERLIMITPERTORRENT = "peer-limit-per-torrent";
+  public const string PEERLIMITPERTORRENT = "peer_limit_per_torrent";
 
   /// <summary>
-  /// pex-enabled.
+  /// pex_enabled (legacy pex-enabled).
   /// </summary>
-  public const string PEXENABLED = "pex-enabled";
+  public const string PEXENABLED = "pex_enabled";
 
   /// <summary>
-  /// peer-port.
+  /// peer_port (legacy peer-port).
   /// </summary>
-  public const string PEERPORT = "peer-port";
+  public const string PEERPORT = "peer_port";
 
   /// <summary>
-  /// peer-port-random-on-start.
+  /// peer_port_random_on_start (legacy peer-port-random-on-start).
   /// </summary>
-  public const string PEERPORTRANDOMONSTART = "peer-port-random-on-start";
+  public const string PEERPORTRANDOMONSTART = "peer_port_random_on_start";
 
   /// <summary>
-  /// port-forwarding-enabled.
+  /// port_forwarding_enabled (legacy port-forwarding-enabled).
   /// </summary>
-  public const string PORTFORWARDINGENABLED = "port-forwarding-enabled";
+  public const string PORTFORWARDINGENABLED = "port_forwarding_enabled";
 
   /// <summary>
-  /// queue-stalled-enabled.
+  /// preferred_transports; ordered transport list, available from Transmission 4.1.0.
   /// </summary>
-  public const string QUEUESTALLEDENABLED = "queue-stalled-enabled";
+  public const string PREFERREDTRANSPORTS = "preferred_transports";
 
   /// <summary>
-  /// queue-stalled-minutes.
+  /// queue_stalled_enabled (legacy queue-stalled-enabled).
   /// </summary>
-  public const string QUEUESTALLEDMINUTES = "queue-stalled-minutes";
+  public const string QUEUESTALLEDENABLED = "queue_stalled_enabled";
 
   /// <summary>
-  /// rename-partial-files.
+  /// queue_stalled_minutes (legacy queue-stalled-minutes).
   /// </summary>
-  public const string RENAMEPARTIALFILES = "rename-partial-files";
+  public const string QUEUESTALLEDMINUTES = "queue_stalled_minutes";
 
   /// <summary>
-  /// session-id.
+  /// rename_partial_files (legacy rename-partial-files).
   /// </summary>
-  public const string SESSIONID = "session-id";
+  public const string RENAMEPARTIALFILES = "rename_partial_files";
 
   /// <summary>
-  /// script-torrent-added-filename.
+  /// session_id (legacy session-id).
   /// </summary>
-  public const string SCRIPTTORRENTADDEDFILENAME = "script-torrent-added-filename";
+  public const string SESSIONID = "session_id";
 
   /// <summary>
-  /// script-torrent-added-enabled.
+  /// script_torrent_added_filename (legacy script-torrent-added-filename).
   /// </summary>
-  public const string SCRIPTTORRENTADDEDENABLED = "script-torrent-added-enabled";
+  public const string SCRIPTTORRENTADDEDFILENAME = "script_torrent_added_filename";
 
   /// <summary>
-  /// script-torrent-done-filename.
+  /// script_torrent_added_enabled (legacy script-torrent-added-enabled).
   /// </summary>
-  public const string SCRIPTTORRENTDONEFILENAME = "script-torrent-done-filename";
+  public const string SCRIPTTORRENTADDEDENABLED = "script_torrent_added_enabled";
 
   /// <summary>
-  /// script-torrent-done-enabled.
+  /// script_torrent_done_filename (legacy script-torrent-done-filename).
   /// </summary>
-  public const string SCRIPTTORRENTDONEENABLED = "script-torrent-done-enabled";
+  public const string SCRIPTTORRENTDONEFILENAME = "script_torrent_done_filename";
 
   /// <summary>
-  /// script-torrent-done-seeding-filename.
+  /// script_torrent_done_enabled (legacy script-torrent-done-enabled).
   /// </summary>
-  public const string SCRIPTTORRENTDONESEEDINGFILENAME = "script-torrent-done-seeding-filename";
+  public const string SCRIPTTORRENTDONEENABLED = "script_torrent_done_enabled";
 
   /// <summary>
-  /// script-torrent-done-seeding-enabled.
+  /// script_torrent_done_seeding_filename (legacy script-torrent-done-seeding-filename).
   /// </summary>
-  public const string SCRIPTTORRENTDONESEEDINGENABLED = "script-torrent-done-seeding-enabled";
+  public const string SCRIPTTORRENTDONESEEDINGFILENAME = "script_torrent_done_seeding_filename";
 
   /// <summary>
-  /// seedRatioLimit.
+  /// script_torrent_done_seeding_enabled (legacy script-torrent-done-seeding-enabled).
   /// </summary>
-  public const string SEEDRATIOLIMIT = "seedRatioLimit";
+  public const string SCRIPTTORRENTDONESEEDINGENABLED = "script_torrent_done_seeding_enabled";
 
   /// <summary>
-  /// seedRatioLimited.
+  /// seed_ratio_limit (legacy seedRatioLimit).
   /// </summary>
-  public const string SEEDRATIOLIMITED = "seedRatioLimited";
+  public const string SEEDRATIOLIMIT = "seed_ratio_limit";
 
   /// <summary>
-  /// seed-queue-size.
+  /// seed_ratio_limited (legacy seedRatioLimited).
   /// </summary>
-  public const string SEEDQUEUESIZE = "seed-queue-size";
+  public const string SEEDRATIOLIMITED = "seed_ratio_limited";
 
   /// <summary>
-  /// seed-queue-enabled.
+  /// seed_queue_size (legacy seed-queue-size).
   /// </summary>
-  public const string SEEDQUEUEENABLED = "seed-queue-enabled";
+  public const string SEEDQUEUESIZE = "seed_queue_size";
 
   /// <summary>
-  /// speed-limit-down.
+  /// seed_queue_enabled (legacy seed-queue-enabled).
   /// </summary>
-  public const string SPEEDLIMITDOWN = "speed-limit-down";
+  public const string SEEDQUEUEENABLED = "seed_queue_enabled";
 
   /// <summary>
-  /// speed-limit-down-enabled.
+  /// speed_limit_down (legacy speed-limit-down).
   /// </summary>
-  public const string SPEEDLIMITDOWNENABLED = "speed-limit-down-enabled";
+  public const string SPEEDLIMITDOWN = "speed_limit_down";
 
   /// <summary>
-  /// speed-limit-up.
+  /// speed_limit_down_enabled (legacy speed-limit-down-enabled).
   /// </summary>
-  public const string SPEEDLIMITUP = "speed-limit-up";
+  public const string SPEEDLIMITDOWNENABLED = "speed_limit_down_enabled";
 
   /// <summary>
-  /// speed-limit-up-enabled.
+  /// speed_limit_up (legacy speed-limit-up).
   /// </summary>
-  public const string SPEEDLIMITUPENABLED = "speed-limit-up-enabled";
+  public const string SPEEDLIMITUP = "speed_limit_up";
 
   /// <summary>
-  /// start-added-torrents.
+  /// speed_limit_up_enabled (legacy speed-limit-up-enabled).
   /// </summary>
-  public const string STARTADDEDTORRENTS = "start-added-torrents";
+  public const string SPEEDLIMITUPENABLED = "speed_limit_up_enabled";
 
   /// <summary>
-  /// trash-original-torrent-files.
+  /// start_added_torrents (legacy start-added-torrents).
   /// </summary>
-  public const string TRASHORIGINALTORRENTFILES = "trash-original-torrent-files";
+  public const string STARTADDEDTORRENTS = "start_added_torrents";
+
+  /// <summary>
+  /// trash_original_torrent_files (legacy trash-original-torrent-files).
+  /// </summary>
+  public const string TRASHORIGINALTORRENTFILES = "trash_original_torrent_files";
 
   /// <summary>
   /// units.
@@ -256,29 +267,29 @@ public sealed class SessionFields
   public const string UNITS = "units";
 
   /// <summary>
-  /// utp-enabled.
+  /// utp_enabled (legacy utp-enabled); superseded by preferred_transports in 4.1.0.
   /// </summary>
-  public const string UTPENABLED = "utp-enabled";
+  public const string UTPENABLED = "utp_enabled";
 
   /// <summary>
-  /// config-dir.
+  /// config_dir (legacy config-dir).
   /// </summary>
-  public const string CONFIGDIR = "config-dir";
+  public const string CONFIGDIR = "config_dir";
 
   /// <summary>
-  /// rpc-version.
+  /// rpc_version (legacy rpc-version).
   /// </summary>
-  public const string RPCVERSION = "rpc-version";
+  public const string RPCVERSION = "rpc_version";
 
   /// <summary>
-  /// rpc-version-minimum.
+  /// rpc_version_minimum (legacy rpc-version-minimum).
   /// </summary>
-  public const string RPCVERSIONMINIMUM = "rpc-version-minimum";
+  public const string RPCVERSIONMINIMUM = "rpc_version_minimum";
 
   /// <summary>
-  /// rpc-version-semver.
+  /// rpc_version_semver (legacy rpc-version-semver).
   /// </summary>
-  public const string RPCVERSIONSEMVER = "rpc-version-semver";
+  public const string RPCVERSIONSEMVER = "rpc_version_semver";
 
   /// <summary>
   /// version.
@@ -328,6 +339,7 @@ public sealed class SessionFields
         PEERPORT,
         PEERPORTRANDOMONSTART,
         PORTFORWARDINGENABLED,
+        PREFERREDTRANSPORTS,
         QUEUESTALLEDENABLED,
         QUEUESTALLEDMINUTES,
         RENAMEPARTIALFILES,

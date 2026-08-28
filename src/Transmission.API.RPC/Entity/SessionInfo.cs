@@ -313,7 +313,16 @@ public class SessionInfo
   /// Gets or sets true means allow utp.
   /// </summary>
   [JsonPropertyName("utp-enabled")]
+  [Obsolete("Deprecated in Transmission 4.1.0. Use PreferredTransports instead.")]
   public bool? UtpEnabled { get; set; }
+
+  /// <summary>
+  /// Gets or sets the ordered transport preference, available from Transmission 4.1.0.
+  /// Supersedes the <c>tcp-enabled</c>/<c>utp-enabled</c> pair, which cannot express
+  /// an ordering.
+  /// </summary>
+  [JsonPropertyName("preferred-transports")]
+  public string[]? PreferredTransports { get; set; }
 
   /// <summary>
   /// Gets or sets location of transmission's configuration directory.

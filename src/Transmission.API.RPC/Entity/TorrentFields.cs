@@ -2,18 +2,24 @@ namespace Kritikos.Transmission.API.RPC.Entity;
 
 /// <summary>
 /// Torrent fields.
+/// <para>
+/// Values are the snake_case spelling introduced with RPC semver 6.0.0
+/// (Transmission 4.1.0). They are translated back to the legacy camelCase and
+/// kebab-case spellings automatically when the client talks the bespoke protocol,
+/// and the legacy spellings are still accepted as input.
+/// </para>
 /// </summary>
 public sealed class TorrentFields
 {
   /// <summary>
-  /// activityDate.
+  /// activity_date (legacy activityDate).
   /// </summary>
-  public const string ACTIVITYDATE = "activityDate";
+  public const string ACTIVITYDATE = "activity_date";
 
   /// <summary>
-  /// addedDate.
+  /// added_date (legacy addedDate).
   /// </summary>
-  public const string ADDEDDATE = "addedDate";
+  public const string ADDEDDATE = "added_date";
 
   /// <summary>
   /// availability.
@@ -21,9 +27,9 @@ public sealed class TorrentFields
   public const string AVAILABILITY = "availability";
 
   /// <summary>
-  /// bandwidthPriority.
+  /// bandwidth_priority (legacy bandwidthPriority).
   /// </summary>
-  public const string BANDWIDTHPRIORITY = "bandwidthPriority";
+  public const string BANDWIDTHPRIORITY = "bandwidth_priority";
 
   /// <summary>
   /// comment.
@@ -31,9 +37,9 @@ public sealed class TorrentFields
   public const string COMMENT = "comment";
 
   /// <summary>
-  /// corruptEver.
+  /// corrupt_ever (legacy corruptEver).
   /// </summary>
-  public const string CORRUPTEVER = "corruptEver";
+  public const string CORRUPTEVER = "corrupt_ever";
 
   /// <summary>
   /// creator.
@@ -41,44 +47,44 @@ public sealed class TorrentFields
   public const string CREATOR = "creator";
 
   /// <summary>
-  /// dateCreated.
+  /// date_created (legacy dateCreated).
   /// </summary>
-  public const string DATECREATED = "dateCreated";
+  public const string DATECREATED = "date_created";
 
   /// <summary>
-  /// desiredAvailable.
+  /// desired_available (legacy desiredAvailable).
   /// </summary>
-  public const string DESIREDAVAILABLE = "desiredAvailable";
+  public const string DESIREDAVAILABLE = "desired_available";
 
   /// <summary>
-  /// doneDate.
+  /// done_date (legacy doneDate).
   /// </summary>
-  public const string DONEDATE = "doneDate";
+  public const string DONEDATE = "done_date";
 
   /// <summary>
-  /// downloadDir.
+  /// download_dir (legacy downloadDir).
   /// </summary>
-  public const string DOWNLOADDIR = "downloadDir";
+  public const string DOWNLOADDIR = "download_dir";
 
   /// <summary>
-  /// downloadedEver.
+  /// downloaded_ever (legacy downloadedEver).
   /// </summary>
-  public const string DOWNLOADEDEVER = "downloadedEver";
+  public const string DOWNLOADEDEVER = "downloaded_ever";
 
   /// <summary>
-  /// downloadLimit.
+  /// download_limit (legacy downloadLimit).
   /// </summary>
-  public const string DOWNLOADLIMIT = "downloadLimit";
+  public const string DOWNLOADLIMIT = "download_limit";
 
   /// <summary>
-  /// downloadLimited.
+  /// download_limited (legacy downloadLimited).
   /// </summary>
-  public const string DOWNLOADLIMITED = "downloadLimited";
+  public const string DOWNLOADLIMITED = "download_limited";
 
   /// <summary>
-  /// editDate.
+  /// edit_date (legacy editDate).
   /// </summary>
-  public const string EDITDATE = "editDate";
+  public const string EDITDATE = "edit_date";
 
   /// <summary>
   /// error.
@@ -86,9 +92,9 @@ public sealed class TorrentFields
   public const string ERROR = "error";
 
   /// <summary>
-  /// errorString.
+  /// error_string (legacy errorString).
   /// </summary>
-  public const string ERRORSTRING = "errorString";
+  public const string ERRORSTRING = "error_string";
 
   /// <summary>
   /// eta.
@@ -96,14 +102,14 @@ public sealed class TorrentFields
   public const string ETA = "eta";
 
   /// <summary>
-  /// etaIdle.
+  /// eta_idle (legacy etaIdle).
   /// </summary>
-  public const string ETAIDLE = "etaIdle";
+  public const string ETAIDLE = "eta_idle";
 
   /// <summary>
-  /// file-count.
+  /// file_count (legacy file-count).
   /// </summary>
-  public const string FILECOUNT = "file-count";
+  public const string FILECOUNT = "file_count";
 
   /// <summary>
   /// files.
@@ -111,9 +117,9 @@ public sealed class TorrentFields
   public const string FILES = "files";
 
   /// <summary>
-  /// fileStats.
+  /// file_stats (legacy fileStats).
   /// </summary>
-  public const string FILESTATS = "fileStats";
+  public const string FILESTATS = "file_stats";
 
   /// <summary>
   /// group.
@@ -121,24 +127,24 @@ public sealed class TorrentFields
   public const string GROUP = "group";
 
   /// <summary>
-  /// hashString.
+  /// hash_string (legacy hashString).
   /// </summary>
-  public const string HASHSTRING = "hashString";
+  public const string HASHSTRING = "hash_string";
 
   /// <summary>
-  /// haveUnchecked.
+  /// have_unchecked (legacy haveUnchecked).
   /// </summary>
-  public const string HAVEUNCHECKED = "haveUnchecked";
+  public const string HAVEUNCHECKED = "have_unchecked";
 
   /// <summary>
-  /// haveValid.
+  /// have_valid (legacy haveValid).
   /// </summary>
-  public const string HAVEVALID = "haveValid";
+  public const string HAVEVALID = "have_valid";
 
   /// <summary>
-  /// honorsSessionLimits.
+  /// honors_session_limits (legacy honorsSessionLimits).
   /// </summary>
-  public const string HONORSSESSIONLIMITS = "honorsSessionLimits";
+  public const string HONORSSESSIONLIMITS = "honors_session_limits";
 
   /// <summary>
   /// id.
@@ -146,19 +152,19 @@ public sealed class TorrentFields
   public const string ID = "id";
 
   /// <summary>
-  /// isFinished.
+  /// is_finished (legacy isFinished).
   /// </summary>
-  public const string ISFINISHED = "isFinished";
+  public const string ISFINISHED = "is_finished";
 
   /// <summary>
-  /// isPrivate.
+  /// is_private (legacy isPrivate).
   /// </summary>
-  public const string ISPRIVATE = "isPrivate";
+  public const string ISPRIVATE = "is_private";
 
   /// <summary>
-  /// isStalled.
+  /// is_stalled (legacy isStalled).
   /// </summary>
-  public const string ISSTALLED = "isStalled";
+  public const string ISSTALLED = "is_stalled";
 
   /// <summary>
   /// labels.
@@ -166,29 +172,29 @@ public sealed class TorrentFields
   public const string LABELS = "labels";
 
   /// <summary>
-  /// leftUntilDone.
+  /// left_until_done (legacy leftUntilDone).
   /// </summary>
-  public const string LEFTUNTILDONE = "leftUntilDone";
+  public const string LEFTUNTILDONE = "left_until_done";
 
   /// <summary>
-  /// magnetLink.
+  /// magnet_link (legacy magnetLink).
   /// </summary>
-  public const string MAGNETLINK = "magnetLink";
+  public const string MAGNETLINK = "magnet_link";
 
   /// <summary>
-  /// manualAnnounceTime.
+  /// manual_announce_time (legacy manualAnnounceTime).
   /// </summary>
-  public const string MANUALANNOUNCETIME = "manualAnnounceTime";
+  public const string MANUALANNOUNCETIME = "manual_announce_time";
 
   /// <summary>
-  /// maxConnectedPeers.
+  /// max_connected_peers (legacy maxConnectedPeers).
   /// </summary>
-  public const string MAXCONNECTEDPEERS = "maxConnectedPeers";
+  public const string MAXCONNECTEDPEERS = "max_connected_peers";
 
   /// <summary>
-  /// metadataPercentComplete.
+  /// metadata_percent_complete (legacy metadataPercentComplete).
   /// </summary>
-  public const string METADATAPERCENTCOMPLETE = "metadataPercentComplete";
+  public const string METADATAPERCENTCOMPLETE = "metadata_percent_complete";
 
   /// <summary>
   /// name.
@@ -196,9 +202,9 @@ public sealed class TorrentFields
   public const string NAME = "name";
 
   /// <summary>
-  /// peer-limit.
+  /// peer_limit (legacy peer-limit).
   /// </summary>
-  public const string PEERLIMIT = "peer-limit";
+  public const string PEERLIMIT = "peer_limit";
 
   /// <summary>
   /// peers.
@@ -206,34 +212,34 @@ public sealed class TorrentFields
   public const string PEERS = "peers";
 
   /// <summary>
-  /// peersConnected.
+  /// peers_connected (legacy peersConnected).
   /// </summary>
-  public const string PEERSCONNECTED = "peersConnected";
+  public const string PEERSCONNECTED = "peers_connected";
 
   /// <summary>
-  /// peersFrom.
+  /// peers_from (legacy peersFrom).
   /// </summary>
-  public const string PEERSFROM = "peersFrom";
+  public const string PEERSFROM = "peers_from";
 
   /// <summary>
-  /// peersGettingFromUs.
+  /// peers_getting_from_us (legacy peersGettingFromUs).
   /// </summary>
-  public const string PEERSGETTINGFROMUS = "peersGettingFromUs";
+  public const string PEERSGETTINGFROMUS = "peers_getting_from_us";
 
   /// <summary>
-  /// peersSendingToUs.
+  /// peers_sending_to_us (legacy peersSendingToUs).
   /// </summary>
-  public const string PEERSSENDINGTOUS = "peersSendingToUs";
+  public const string PEERSSENDINGTOUS = "peers_sending_to_us";
 
   /// <summary>
-  /// percentComplete.
+  /// percent_complete (legacy percentComplete).
   /// </summary>
-  public const string PERCENTCOMPLETE = "percentComplete";
+  public const string PERCENTCOMPLETE = "percent_complete";
 
   /// <summary>
-  /// percentDone.
+  /// percent_done (legacy percentDone).
   /// </summary>
-  public const string PERCENTDONE = "percentDone";
+  public const string PERCENTDONE = "percent_done";
 
   /// <summary>
   /// pieces.
@@ -241,14 +247,14 @@ public sealed class TorrentFields
   public const string PIECES = "pieces";
 
   /// <summary>
-  /// pieceCount.
+  /// piece_count (legacy pieceCount).
   /// </summary>
-  public const string PIECECOUNT = "pieceCount";
+  public const string PIECECOUNT = "piece_count";
 
   /// <summary>
-  /// pieceSize.
+  /// piece_size (legacy pieceSize).
   /// </summary>
-  public const string PIECESIZE = "pieceSize";
+  public const string PIECESIZE = "piece_size";
 
   /// <summary>
   /// priorities.
@@ -256,74 +262,74 @@ public sealed class TorrentFields
   public const string PRIORITIES = "priorities";
 
   /// <summary>
-  /// primary-mime-type.
+  /// primary_mime_type (legacy primary-mime-type).
   /// </summary>
-  public const string PRIMARYMIMETYPE = "primary-mime-type";
+  public const string PRIMARYMIMETYPE = "primary_mime_type";
 
   /// <summary>
-  /// queuePosition.
+  /// queue_position (legacy queuePosition).
   /// </summary>
-  public const string QUEUEPOSITION = "queuePosition";
+  public const string QUEUEPOSITION = "queue_position";
 
   /// <summary>
-  /// rateDownload.
+  /// rate_download (legacy rateDownload).
   /// </summary>
-  public const string RATEDOWNLOAD = "rateDownload";
+  public const string RATEDOWNLOAD = "rate_download";
 
   /// <summary>
-  /// rateUpload.
+  /// rate_upload (legacy rateUpload).
   /// </summary>
-  public const string RATEUPLOAD = "rateUpload";
+  public const string RATEUPLOAD = "rate_upload";
 
   /// <summary>
-  /// recheckProgress.
+  /// recheck_progress (legacy recheckProgress).
   /// </summary>
-  public const string RECHECKPROGRESS = "recheckProgress";
+  public const string RECHECKPROGRESS = "recheck_progress";
 
   /// <summary>
-  /// secondsDownloading.
+  /// seconds_downloading (legacy secondsDownloading).
   /// </summary>
-  public const string SECONDSDOWNLOADING = "secondsDownloading";
+  public const string SECONDSDOWNLOADING = "seconds_downloading";
 
   /// <summary>
-  /// secondsSeeding.
+  /// seconds_seeding (legacy secondsSeeding).
   /// </summary>
-  public const string SECONDSSEEDING = "secondsSeeding";
+  public const string SECONDSSEEDING = "seconds_seeding";
 
   /// <summary>
-  /// seedIdleLimit.
+  /// seed_idle_limit (legacy seedIdleLimit).
   /// </summary>
-  public const string SEEDIDLELIMIT = "seedIdleLimit";
+  public const string SEEDIDLELIMIT = "seed_idle_limit";
 
   /// <summary>
-  /// seedIdleMode.
+  /// seed_idle_mode (legacy seedIdleMode).
   /// </summary>
-  public const string SEEDIDLEMODE = "seedIdleMode";
+  public const string SEEDIDLEMODE = "seed_idle_mode";
 
   /// <summary>
-  /// seedRatioLimit.
+  /// seed_ratio_limit (legacy seedRatioLimit).
   /// </summary>
-  public const string SEEDRATIOLIMIT = "seedRatioLimit";
+  public const string SEEDRATIOLIMIT = "seed_ratio_limit";
 
   /// <summary>
-  /// seedRatioMode.
+  /// seed_ratio_mode (legacy seedRatioMode).
   /// </summary>
-  public const string SEEDRATIOMODE = "seedRatioMode";
+  public const string SEEDRATIOMODE = "seed_ratio_mode";
 
   /// <summary>
-  /// sequentialDownload.
+  /// sequential_download (legacy sequentialDownload).
   /// </summary>
-  public const string SEQUENTIALDOWNLOAD = "sequentialDownload";
+  public const string SEQUENTIALDOWNLOAD = "sequential_download";
 
   /// <summary>
-  /// sizeWhenDone.
+  /// size_when_done (legacy sizeWhenDone).
   /// </summary>
-  public const string SIZEWHENDONE = "sizeWhenDone";
+  public const string SIZEWHENDONE = "size_when_done";
 
   /// <summary>
-  /// startDate.
+  /// start_date (legacy startDate).
   /// </summary>
-  public const string STARTDATE = "startDate";
+  public const string STARTDATE = "start_date";
 
   /// <summary>
   /// status.
@@ -336,44 +342,44 @@ public sealed class TorrentFields
   public const string TRACKERS = "trackers";
 
   /// <summary>
-  /// trackerList.
+  /// tracker_list (legacy trackerList).
   /// </summary>
-  public const string TRACKERLIST = "trackerList";
+  public const string TRACKERLIST = "tracker_list";
 
   /// <summary>
-  /// trackerStats.
+  /// tracker_stats (legacy trackerStats).
   /// </summary>
-  public const string TRACKERSTATS = "trackerStats";
+  public const string TRACKERSTATS = "tracker_stats";
 
   /// <summary>
-  /// totalSize.
+  /// total_size (legacy totalSize).
   /// </summary>
-  public const string TOTALSIZE = "totalSize";
+  public const string TOTALSIZE = "total_size";
 
   /// <summary>
-  /// torrentFile.
+  /// torrent_file (legacy torrentFile).
   /// </summary>
-  public const string TORRENTFILE = "torrentFile";
+  public const string TORRENTFILE = "torrent_file";
 
   /// <summary>
-  /// uploadedEver.
+  /// uploaded_ever (legacy uploadedEver).
   /// </summary>
-  public const string UPLOADEDEVER = "uploadedEver";
+  public const string UPLOADEDEVER = "uploaded_ever";
 
   /// <summary>
-  /// uploadLimit.
+  /// upload_limit (legacy uploadLimit).
   /// </summary>
-  public const string UPLOADLIMIT = "uploadLimit";
+  public const string UPLOADLIMIT = "upload_limit";
 
   /// <summary>
-  /// uploadLimited.
+  /// upload_limited (legacy uploadLimited).
   /// </summary>
-  public const string UPLOADLIMITED = "uploadLimited";
+  public const string UPLOADLIMITED = "upload_limited";
 
   /// <summary>
-  /// uploadRatio.
+  /// upload_ratio (legacy uploadRatio).
   /// </summary>
-  public const string UPLOADRATIO = "uploadRatio";
+  public const string UPLOADRATIO = "upload_ratio";
 
   /// <summary>
   /// wanted.
@@ -386,9 +392,14 @@ public sealed class TorrentFields
   public const string WEBSEEDS = "webseeds";
 
   /// <summary>
-  /// webseedsSendingToUs.
+  /// webseeds_ex; per-webseed detail, available from Transmission 4.1.0.
   /// </summary>
-  public const string WEBSEEDSSENDINGTOUS = "webseedsSendingToUs";
+  public const string WEBSEEDSEX = "webseeds_ex";
+
+  /// <summary>
+  /// webseeds_sending_to_us (legacy webseedsSendingToUs).
+  /// </summary>
+  public const string WEBSEEDSSENDINGTOUS = "webseeds_sending_to_us";
 
   private TorrentFields()
   {
@@ -479,6 +490,7 @@ public sealed class TorrentFields
         UPLOADRATIO,
         WANTED,
         WEBSEEDS,
+        WEBSEEDSEX,
         WEBSEEDSSENDINGTOUS,
       ];
     }

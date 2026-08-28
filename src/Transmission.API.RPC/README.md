@@ -63,6 +63,26 @@ var httpClient = new HttpClient();
 var client = new Client("URL", httpClient, login: "PARAM_LOGIN", password: "PARAM_PASS");
 ```
 
+## Protocol support
+
+Transmission 4.1.0 added a JSON-RPC 2.0 transport with `snake_case` field names alongside
+the historical bespoke protocol. The client speaks both and negotiates by default:
+
+```csharp
+var client = new Client("URL");                                          // Auto (default)
+var legacy = new Client("URL", protocol: TransmissionProtocol.Bespoke);
+var modern = new Client("URL", protocol: TransmissionProtocol.JsonRpc);
+
+client.ActiveProtocol; // Bespoke or JsonRpc, resolved on first use
+```
+
+Negotiation reads the `X-Transmission-Rpc-Version` header from the CSRF `409` handshake, so
+it usually costs no extra round trip. Field names, argument keys and sentinel values are
+translated in both directions, so the same code works against 4.0.x and 4.1.x daemons.
+
+Note that `TorrentFields`/`SessionFields` constants now hold the 4.1.0 `snake_case`
+spellings; the constant names are unchanged.
+
 ## License
 
 MIT

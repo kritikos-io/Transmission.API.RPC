@@ -1,30 +1,63 @@
 # Transmission.API.RPC.Tests
 
-Integration test suite for `Transmission.API.RPC`, running every assertion against a real Transmission daemon over RPC.
+Test suite for `Transmission.API.RPC`. Most assertions run against a real Transmission daemon over RPC; the protocol name-translation layer is covered by fast in-process unit tests.
 
 ## Getting Started
 
 ```powershell
 dotnet test                                                        # all tests
 dotnet test --treenode-filter "/*/*/ClientTests/FreeSpaceAsync*"   # a subset
+dotnet test --treenode-filter "/*/*/RpcNamesTests/*"               # no Docker needed
 ```
 
-The only prerequisite is a running Docker engine. [Testcontainers][testcontainers] starts a `linuxserver/transmission` container, binds the RPC port to a random host port, and disposes it once the class finishes, so no local Transmission install is needed. The `Data/ubuntu-10.04.4-server-amd64.iso.torrent` fixture is copied to the output directory by the project file.
+A running Docker engine is the only prerequisite for the integration tests. [Testcontainers][testcontainers] starts a `linuxserver/transmission` container, binds the RPC port to a random host port, and disposes it once the class finishes, so no local Transmission install is needed. The `Data/ubuntu-10.04.4-server-amd64.iso.torrent` fixture is copied to the output directory by the project file.
 
 ## Structure
 
-The suite is [TUnit][tunit] on Microsoft.Testing.Platform, in a single file, `ClientTests.cs`, holding a single `ClientTests` class marked `[NotInParallel]`. The tests share one daemon and one torrent, so they must run serially.
+The suite is [TUnit][tunit] on Microsoft.Testing.Platform, across three files:
+
+| File | Daemon | Purpose |
+| --- | --- | --- |
+| `RpcNamesTests.cs` | none | Name translation, request envelopes, response parsing. |
+| `ClientTests.cs` | `4.1.3-r0-ls359` | The full API surface, over the negotiated JSON-RPC transport. |
+| `ClientLegacyDaemonTests.cs` | `4.0.6-r6-ls326` | The bespoke transport, which is all a 4.0.x daemon speaks. |
+
+Together the two integration classes cover the protocol matrix: 4.1.x with `Auto` (resolves to JSON-RPC), 4.1.x with `Bespoke` forced, and 4.0.x with `Auto` (must stay on `Bespoke`). The fourth cell, 4.0.x with JSON-RPC forced, does not exist — the daemon has no such endpoint.
+
+Both integration classes are marked `[NotInParallel]`: their tests share one daemon and one torrent, so they must run serially. The images are **pinned**, because the assertions depend on which protocol the daemon advertises; `:latest` would silently flip that as upstream moves.
 
 TUnit constructs a fresh instance of the test class for every test, so the shared daemon state lives in `static` fields owned by the `[Before(Class)]` / `[After(Class)]` hooks. `StartDaemonAsync` starts the container, builds the `Client`, and adds the Ubuntu torrent in `Paused` mode, exposing `torrentId` and `torrentHashString`; `StopDaemonAsync` disposes the container, which takes the daemon and all its state with it.
-
-There is no separate unit-test project. Unit coverage over a mocked `HttpMessageHandler` is a separate piece of work if it is ever needed.
 
 > [!IMPORTANT]
 > Two details in the class hook are load-bearing. The client is built from `container.Hostname`, but `localhost` is rewritten to `127.0.0.1`: Docker publishes the mapped port on IPv4 only, so resolving `localhost` tries `::1` first and burns a ~21 s TCP SYN timeout on *every* request, turning a ten-second run into minutes. The client is also created as `new Client(url)` — **without** a custom `HttpClient` — because `Client.cs` builds its default one with `SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.Zero }`, disabling connection pooling. If you ever pass a custom `HttpClient` here, set `PooledConnectionLifetime = TimeSpan.Zero` explicitly or the `ResponseEnded` flakiness returns.
 
 ## Test Summary
 
-30 `[Test]` methods, named `MethodUnderTest_Condition_ExpectedResult`.
+Named `MethodUnderTest_Condition_ExpectedResult`.
+
+### Protocol translation (`RpcNamesTests`, no daemon)
+
+- **`ToLegacy_TorrentField_RoundTripsBackToSnakeCase`** / **`ToLegacy_SessionField_RoundTripsBackToSnakeCase`** — data-driven over *every* constant in `TorrentFields` and `SessionFields` via reflection. Each value must already be its own modern form, and must survive a modern → legacy → modern round trip.
+- **`ToModern_LegacySpellings_ProduceSnakeCase`** — `downloadDir`, `download-dir`, `primary-mime-type`, `webseedsSendingToUs` and the method name `torrent-get`.
+- **`ToModern_NonMechanicalNames_UseOverrideTable`** — the two names a mechanical split gets wrong: `isUTP` (→ `is_utp`, not `is_u_t_p`) and `cache-size-mb` (→ `cache_size_mib`, an upstream rename rather than a re-spelling).
+- **`ToLegacy_AmbiguousName_ResolvesPerScope`** — `download_dir` maps back to `downloadDir` for torrents but `download-dir` for the session, which is why the reverse tables are scoped.
+- **`ToLegacy_UnknownName_PassesThrough`** — unrecognised names are returned unchanged rather than mangled.
+- **`ToJson_Bespoke_UsesLegacyEnvelopeAndNames`** / **`ToJson_JsonRpc_UsesModernEnvelopeAndNames`** — the same request serialises to `{method, tag, arguments}` with legacy names, or to `{jsonrpc, method, id, params}` with snake_case names and `recently_active`.
+- **`ToJson_Encryption_TranslatesValuePerProtocol`** — the value-level `tolerated` ↔ `allowed` rename.
+- **`Parse_JsonRpcSuccess_ExposesResultAsArguments`**, **`Parse_JsonRpcError_ExposesCodeAndErrorString`** and **`TryGetArgument_JsonRpc_TranslatesLegacyKey`** — the JSON-RPC response envelope, including `error.code` / `error.data.error_string`.
+
+### Protocol negotiation (`ClientTests`, 4.1.x daemon)
+
+- **`Protocol_Auto_ResolvesToJsonRpcOnModernDaemons`** — a default client reports `Protocol == Auto` and `ActiveProtocol == JsonRpc`.
+- **`Protocol_Bespoke_StillTalksToModernDaemons`** — forcing the legacy transport against a 4.1.x daemon still returns a fully populated torrent.
+- **`Protocol_JsonRpc_TalksToDaemonsOnSemver6`** — the same, forcing JSON-RPC.
+
+### Legacy daemon (`ClientLegacyDaemonTests`, 4.0.x daemon)
+
+- **`Protocol_Auto_StaysOnBespokeForOlderDaemons`** — negotiation must *not* upgrade against a daemon reporting a 4.0.x version.
+- **`TorrentGetAsync_SnakeCaseFields_AreTranslatedToLegacyNames`** — `ALL_FIELDS` now holds snake_case values, so this fails unless they are translated back; 4.0.x silently drops unknown field names, leaving the properties null.
+- **`GetSessionInformationAsync_SnakeCaseSessionFields_RoundTrip`** — the same for `SessionFields`.
+- **`SetSessionSettingsAsync_SpeedLimitUp_UpdatesSession`** and **`TorrentGetRecentlyActiveAsync_LegacySentinel_Succeeds`** — writes and the `recently-active` sentinel over the legacy transport.
 
 ### Torrent CRUD
 

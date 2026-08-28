@@ -6,20 +6,27 @@ using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 
 using Kritikos.Transmission.API.RPC.Arguments;
+using Kritikos.Transmission.API.RPC.Common;
 using Kritikos.Transmission.API.RPC.Entity;
 
 /// <summary>
 /// Integration tests for <see cref="Client"/>. A disposable Transmission daemon is started
 /// once for the class via Testcontainers, so the only prerequisite is a running Docker engine.
+/// The image is pinned to a 4.1.x release, whose RPC semver is 6.0.0, so the default
+/// <see cref="TransmissionProtocol.Auto"/> negotiation resolves to JSON-RPC and the whole
+/// suite exercises that transport. <see cref="ClientLegacyDaemonTests"/> covers the 4.0.x half
+/// of the matrix.
 /// </summary>
 [NotInParallel]
 public class ClientTests
 {
+  private const string ModernImage = "linuxserver/transmission:4.1.3-r0-ls359";
   private const string TorrentFilePath = "./Data/ubuntu-10.04.4-server-amd64.iso.torrent";
   private const int RpcPort = 9091;
 
   private static IContainer? container;
   private static Client? client;
+  private static string? rpcUrl;
   private static long torrentId;
   private static string? torrentHashString;
 
@@ -33,7 +40,7 @@ public class ClientTests
       throw new FileNotFoundException("Torrent file not found", TorrentFilePath);
     }
 
-    container = new ContainerBuilder("linuxserver/transmission:latest")
+    container = new ContainerBuilder(ModernImage)
         .WithEnvironment("PUID", "1000")
         .WithEnvironment("PGID", "1000")
         .WithEnvironment("TZ", "UTC")
@@ -50,6 +57,7 @@ public class ClientTests
     // request before falling back.
     var host = container.Hostname == "localhost" ? "127.0.0.1" : container.Hostname;
     var url = $"http://{host}:{container.GetMappedPublicPort(RpcPort)}/transmission/rpc";
+    rpcUrl = url;
 
     // Use Client's default HttpClient (zero pooled-connection lifetime).
     // Transmission closes keep-alive connections aggressively, so a
@@ -243,6 +251,43 @@ public class ClientTests
   }
 
   [Test]
+  public async Task Protocol_Auto_ResolvesToJsonRpcOnModernDaemons()
+  {
+    var probe = new Client(rpcUrl!);
+    var info = await probe.GetSessionInformationAsync();
+
+    await Assert.That(SupportsJsonRpc(info!.RpcVersionSemver)).IsTrue();
+    await Assert.That(probe.Protocol).IsEqualTo(TransmissionProtocol.Auto);
+    await Assert.That(probe.ActiveProtocol).IsEqualTo(TransmissionProtocol.JsonRpc);
+  }
+
+  [Test]
+  public async Task Protocol_Bespoke_StillTalksToModernDaemons()
+  {
+    var legacyClient = new Client(rpcUrl!, protocol: TransmissionProtocol.Bespoke);
+
+    var torrents = await legacyClient.TorrentGetAsync(TorrentFields.ALL_FIELDS, torrentId);
+
+    await Assert.That(legacyClient.ActiveProtocol).IsEqualTo(TransmissionProtocol.Bespoke);
+    await Assert.That(torrents!.Torrents!).IsNotEmpty();
+    await Assert.That(torrents.Torrents![0].Id).IsEqualTo(torrentId);
+    await Assert.That(torrents.Torrents[0].DownloadDir).IsNotNull();
+  }
+
+  [Test]
+  public async Task Protocol_JsonRpc_TalksToDaemonsOnSemver6()
+  {
+    var modernClient = new Client(rpcUrl!, protocol: TransmissionProtocol.JsonRpc);
+
+    var torrents = await modernClient.TorrentGetAsync(TorrentFields.ALL_FIELDS, torrentId);
+
+    await Assert.That(modernClient.ActiveProtocol).IsEqualTo(TransmissionProtocol.JsonRpc);
+    await Assert.That(torrents!.Torrents!).IsNotEmpty();
+    await Assert.That(torrents.Torrents![0].Id).IsEqualTo(torrentId);
+    await Assert.That(torrents.Torrents[0].DownloadDir).IsNotNull();
+  }
+
+  [Test]
   public async Task SetSessionSettingsAsync_SpeedLimitUp_UpdatesSession()
   {
     var sessionInformation = await Client.GetSessionInformationAsync();
@@ -373,4 +418,10 @@ public class ClientTests
   [Test]
   public async Task TorrentReannounceRecentlyActiveAsync_NoArguments_Succeeds()
     => await Client.TorrentReannounceRecentlyActiveAsync();
+
+  private static bool SupportsJsonRpc(string? semver)
+    => semver is not null
+      && semver.Split('.') is [var major, ..]
+      && int.TryParse(major, out var parsed)
+      && parsed >= 6;
 }

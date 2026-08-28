@@ -2,6 +2,7 @@ namespace Kritikos.Transmission.API.RPC.Common;
 
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 
 using Kritikos.Transmission.API.RPC.Entity;
 
@@ -18,6 +19,20 @@ public abstract class CommunicateBase
   public static readonly JsonSerializerOptions EntityOptions = new()
   {
     Converters = { new LenientBoolConverter() },
+  };
+
+  /// <summary>
+  /// Options used to deserialize entities out of a JSON-RPC 2.0 response, where every
+  /// member name is snake_case. The DTOs keep their legacy annotations and the modern
+  /// spelling is derived from them by a contract modifier.
+  /// </summary>
+  public static readonly JsonSerializerOptions ModernEntityOptions = new()
+  {
+    Converters = { new LenientBoolConverter() },
+    TypeInfoResolver = new DefaultJsonTypeInfoResolver
+    {
+      Modifiers = { RpcNames.ApplyModernNames },
+    },
   };
 
   private static readonly JsonSerializerOptions IndentedOptions = new()
@@ -38,6 +53,12 @@ public abstract class CommunicateBase
   public long Tag { get; set; }
 
   /// <summary>
+  /// Gets or sets the protocol this envelope is serialized for, or was parsed from.
+  /// </summary>
+  [JsonIgnore]
+  internal TransmissionProtocol Protocol { get; set; } = TransmissionProtocol.Bespoke;
+
+  /// <summary>
   /// Convert to JSON string.
   /// </summary>
   /// <returns>The indented JSON representation of this instance.</returns>
@@ -54,6 +75,14 @@ public abstract class CommunicateBase
   public T? Deserialize<T>()
   {
     var argumentsString = JsonSerializer.Serialize(Arguments);
-    return JsonSerializer.Deserialize<T>(argumentsString, EntityOptions);
+    return JsonSerializer.Deserialize<T>(argumentsString, OptionsFor(Protocol));
   }
+
+  /// <summary>
+  /// Picks the entity serializer options matching a protocol.
+  /// </summary>
+  /// <param name="protocol">The protocol the payload was produced by.</param>
+  /// <returns>The matching options instance.</returns>
+  internal static JsonSerializerOptions OptionsFor(TransmissionProtocol protocol)
+    => protocol == TransmissionProtocol.JsonRpc ? ModernEntityOptions : EntityOptions;
 }

@@ -464,7 +464,14 @@ public class TorrentInfo
   /// Gets or sets web seeds.
   /// </summary>
   [JsonPropertyName("webseeds")]
+  [Obsolete("Deprecated in Transmission 4.2.0. Use WebseedsEx instead.")]
   public string[]? Webseeds { get; set; }
+
+  /// <summary>
+  /// Gets or sets per-webseed detail, available from Transmission 4.2.0.
+  /// </summary>
+  [JsonPropertyName("webseedsEx")]
+  public TransmissionTorrentWebseeds[]? WebseedsEx { get; set; }
 
   /// <summary>
   /// Gets or sets web seeds sending to us.

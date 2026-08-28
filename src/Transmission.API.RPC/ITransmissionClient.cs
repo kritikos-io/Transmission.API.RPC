@@ -1,6 +1,7 @@
 namespace Kritikos.Transmission.API.RPC;
 
 using Kritikos.Transmission.API.RPC.Arguments;
+using Kritikos.Transmission.API.RPC.Common;
 using Kritikos.Transmission.API.RPC.Entity;
 
 /// <summary>
@@ -9,9 +10,21 @@ using Kritikos.Transmission.API.RPC.Entity;
 public interface ITransmissionClient
 {
   /// <summary>
+  /// Gets the protocol currently in use. Equals <see cref="Protocol"/> unless that is
+  /// <see cref="TransmissionProtocol.Auto"/>, in which case it holds the negotiated
+  /// result and is only meaningful after the first request.
+  /// </summary>
+  TransmissionProtocol ActiveProtocol { get; }
+
+  /// <summary>
   /// Gets current tag.
   /// </summary>
   long CurrentTag { get; }
+
+  /// <summary>
+  /// Gets the protocol this client was configured with.
+  /// </summary>
+  TransmissionProtocol Protocol { get; }
 
   /// <summary>
   /// Gets session ID.

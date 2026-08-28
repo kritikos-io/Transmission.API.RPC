@@ -1,5 +1,6 @@
 namespace Kritikos.Transmission.API.RPC;
 
+using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -24,16 +25,22 @@ public class Client : ITransmissionClient
   /// </summary>
   private const int MaxTransientRetries = 5;
 
-  private static readonly JsonSerializerOptions JsonOptions = new()
-  {
-    PropertyNameCaseInsensitive = true,
-  };
+  /// <summary>
+  /// First RPC semver that speaks JSON-RPC 2.0 (Transmission 4.1.0).
+  /// </summary>
+  private const int JsonRpcMajorVersion = 6;
 
   private readonly HttpClient httpClient;
   private readonly string? authorization;
   private readonly bool needAuthorization;
+  private readonly TransmissionProtocol requestedProtocol;
   private readonly Lock sessionLock = new();
   private readonly Lock tagLock = new();
+  private readonly Lock negotiationLock = new();
+
+  private TransmissionProtocol activeProtocol;
+  private volatile bool protocolNegotiated;
+  private Task? negotiationTask;
 
   /// <summary>
   /// Initializes a new instance of the <see cref="Client"/> class.
@@ -48,8 +55,14 @@ public class Client : ITransmissionClient
   /// <param name="sessionID">Session ID.</param>
   /// <param name="login">Login.</param>
   /// <param name="password">Password.</param>
-  public Client(string url, string? sessionID = null, string? login = null, string? password = null)
-      : this(url, null, sessionID, login, password)
+  /// <param name="protocol">Wire protocol to use; defaults to negotiating one against the daemon.</param>
+  public Client(
+    string url,
+    string? sessionID = null,
+    string? login = null,
+    string? password = null,
+    TransmissionProtocol protocol = TransmissionProtocol.Auto)
+      : this(url, null, sessionID, login, password, protocol)
   {
   }
 
@@ -62,10 +75,26 @@ public class Client : ITransmissionClient
   /// <param name="sessionID">Session ID.</param>
   /// <param name="login">Login.</param>
   /// <param name="password">Password.</param>
-  public Client(string url, HttpClient? httpClient, string? sessionID = null, string? login = null, string? password = null)
+  /// <param name="protocol">Wire protocol to use; defaults to negotiating one against the daemon.</param>
+  public Client(
+    string url,
+    HttpClient? httpClient,
+    string? sessionID = null,
+    string? login = null,
+    string? password = null,
+    TransmissionProtocol protocol = TransmissionProtocol.Auto)
   {
     this.Url = url;
     this.SessionID = sessionID;
+    this.requestedProtocol = protocol;
+
+    // Auto starts on the bespoke protocol: it is understood by every daemon
+    // version, including the 4.1.x line, so the probe below can only ever be an
+    // upgrade and never a hard failure.
+    this.activeProtocol = protocol == TransmissionProtocol.JsonRpc
+      ? TransmissionProtocol.JsonRpc
+      : TransmissionProtocol.Bespoke;
+    this.protocolNegotiated = protocol != TransmissionProtocol.Auto;
 
     // When no HttpClient is supplied, build one with a short pooled-connection
     // lifetime. Transmission aggressively closes keep-alive connections; without
@@ -98,6 +127,18 @@ public class Client : ITransmissionClient
   /// Gets session ID.
   /// </summary>
   public string? SessionID { get; private set; }
+
+  /// <summary>
+  /// Gets the protocol requested at construction time.
+  /// </summary>
+  public TransmissionProtocol Protocol => requestedProtocol;
+
+  /// <summary>
+  /// Gets the protocol currently in use. With <see cref="TransmissionProtocol.Auto"/>
+  /// this stays <see cref="TransmissionProtocol.Bespoke"/> until the first request
+  /// has negotiated the daemon's RPC version.
+  /// </summary>
+  public TransmissionProtocol ActiveProtocol => activeProtocol;
 
   /// <summary>
   /// Gets current Tag.
@@ -204,17 +245,17 @@ public class Client : ITransmissionClient
 
     NewTorrentInfo? result = null;
 
-    if (response.Arguments.TryGetValue("torrent-duplicate", out var dupValue) && dupValue is JsonElement dupElement)
+    if (response.TryGetArgument("torrent-duplicate", out var dupElement))
     {
-      result = dupElement.Deserialize<NewTorrentInfo>(CommunicateBase.EntityOptions);
+      result = dupElement.Deserialize<NewTorrentInfo>(CommunicateBase.OptionsFor(response.Protocol));
       if (result != null)
       {
         result.Duplicate = true;
       }
     }
-    else if (response.Arguments.TryGetValue("torrent-added", out var addValue) && addValue is JsonElement addElement)
+    else if (response.TryGetArgument("torrent-added", out var addElement))
     {
-      result = addElement.Deserialize<NewTorrentInfo>(CommunicateBase.EntityOptions);
+      result = addElement.Deserialize<NewTorrentInfo>(CommunicateBase.OptionsFor(response.Protocol));
       if (result != null)
       {
         result.Duplicate = false;
@@ -529,15 +570,14 @@ public class Client : ITransmissionClient
     bool? isOpen = null;
     PortTestProtocol protocol = PortTestProtocol.Unknown;
 
-    if (response?.Arguments != null)
+    if (response is not null)
     {
-      if (response.Arguments.TryGetValue("port-is-open", out var openValue) && openValue is JsonElement openElement)
+      if (response.TryGetArgument("port-is-open", out var openElement))
       {
         isOpen = openElement.GetBoolean();
       }
 
-      if (response.Arguments.TryGetValue("ipProtocol", out var protocolValue) &&
-          protocolValue is JsonElement protocolElement &&
+      if (response.TryGetArgument("ipProtocol", out var protocolElement) &&
           protocolElement.ValueKind == JsonValueKind.String)
       {
         protocol = protocolElement.GetString() switch
@@ -561,9 +601,7 @@ public class Client : ITransmissionClient
     var request = new TransmissionRequest("blocklist-update");
     var response = await SendRequestAsync(request);
 
-    if (response?.Arguments != null &&
-        response.Arguments.TryGetValue("blocklist-size", out var value) &&
-        value is JsonElement element)
+    if (response is not null && response.TryGetArgument("blocklist-size", out var element))
     {
       return element.GetInt64();
     }
@@ -587,6 +625,8 @@ public class Client : ITransmissionClient
 
   private async Task<TransmissionResponse?> SendRequestAsync(TransmissionRequest request)
   {
+    await EnsureProtocolAsync();
+
     long tag;
     lock (tagLock)
     {
@@ -607,6 +647,11 @@ public class Client : ITransmissionClient
       {
         try
         {
+          // Read once per attempt: a 409 can upgrade the protocol mid-flight, and
+          // the response must be parsed with whatever the request was sent as.
+          var protocol = activeProtocol;
+          request.Protocol = protocol;
+
           var httpRequest = new HttpRequestMessage(HttpMethod.Post, Url);
 
           if (sessionId != null)
@@ -625,24 +670,38 @@ public class Client : ITransmissionClient
             httpRequest.Headers.Add("Authorization", authorization);
           }
 
-          httpRequest.Content = new StringContent(request.ToJson(), Encoding.UTF8, "application/json-rpc");
+          var mediaType = protocol == TransmissionProtocol.JsonRpc
+            ? "application/json"
+            : "application/json-rpc";
+
+          httpRequest.Content = new StringContent(request.ToJson(protocol), Encoding.UTF8, mediaType);
 
           using var httpResponse = await httpClient.SendAsync(httpRequest);
 
           if (httpResponse.IsSuccessStatusCode)
           {
             var responseString = await httpResponse.Content.ReadAsStringAsync();
-            var result = JsonSerializer.Deserialize<TransmissionResponse>(responseString, JsonOptions);
+            var result = TransmissionResponse.Parse(responseString, protocol);
 
-            if (result?.Result != "success")
+            if (result.Result != "success")
             {
-              throw new RequestFailedException(result?.Result ?? "unknown error");
+              throw new RequestFailedException(
+                result.Result ?? "unknown error",
+                result.ErrorCode,
+                result.ErrorString);
             }
 
             return result;
           }
           else if (httpResponse.StatusCode == HttpStatusCode.Conflict)
           {
+            // From RPC semver 6.0.0 the CSRF challenge also advertises the RPC
+            // version, so Auto can upgrade without spending an extra round trip.
+            if (httpResponse.Headers.TryGetValues("X-Transmission-Rpc-Version", out var versions))
+            {
+              ApplyRpcVersion(versions.FirstOrDefault());
+            }
+
             if (httpResponse.Headers.TryGetValues("X-Transmission-Session-Id", out var values))
             {
               var newSessionId = values.First();
@@ -678,5 +737,62 @@ public class Client : ITransmissionClient
     }
 
     throw new SessionIdException();
+  }
+
+  private Task EnsureProtocolAsync()
+  {
+    if (protocolNegotiated)
+    {
+      return Task.CompletedTask;
+    }
+
+    lock (negotiationLock)
+    {
+      return negotiationTask ??= NegotiateProtocolAsync();
+    }
+  }
+
+  private async Task NegotiateProtocolAsync()
+  {
+    // Set before the first await: the probe below re-enters SendRequestAsync, which
+    // must see negotiation as already done rather than recurse into itself.
+    protocolNegotiated = true;
+
+    try
+    {
+      var info = await GetSessionInformationAsync();
+      ApplyRpcVersion(info?.RpcVersionSemver);
+    }
+    catch (RequestFailedException)
+    {
+      // A daemon that refuses session-get stays on the bespoke default.
+    }
+  }
+
+  private void ApplyRpcVersion(string? semver)
+  {
+    if (requestedProtocol != TransmissionProtocol.Auto || string.IsNullOrEmpty(semver))
+    {
+      return;
+    }
+
+    // Only a dotted semver is trusted. The older integer rpc-version (18 on
+    // Transmission 4.0.x) would otherwise read as a major version well past the
+    // JSON-RPC threshold and wrongly upgrade the connection.
+    var separator = semver.IndexOf('.', StringComparison.Ordinal);
+    if (separator <= 0)
+    {
+      return;
+    }
+
+    if (int.TryParse(
+          semver.AsSpan(0, separator),
+          NumberStyles.Integer,
+          CultureInfo.InvariantCulture,
+          out var major) &&
+        major >= JsonRpcMajorVersion)
+    {
+      activeProtocol = TransmissionProtocol.JsonRpc;
+    }
   }
 }

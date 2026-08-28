@@ -102,4 +102,11 @@ public class TransmissionTorrentPeers
   /// </summary>
   [JsonPropertyName("rateToPeer")]
   public long? RateToPeer { get; set; }
+
+  /// <summary>
+  /// Gets or sets a value indicating whether the peer supports NAT holepunching,
+  /// available from Transmission 4.2.0.
+  /// </summary>
+  [JsonPropertyName("supportsHolepunch")]
+  public bool? SupportsHolepunch { get; set; }
 }

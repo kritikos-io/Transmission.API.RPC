@@ -424,9 +424,21 @@ public class SessionSettings : ArgumentsBase
   /// <summary>
   /// Gets or sets a value indicating whether true means allow utp.
   /// </summary>
+  [Obsolete("Deprecated in Transmission 4.1.0. Use PreferredTransports instead.")]
   public bool UtpEnabled
   {
     get { return GetValue<bool>("utp-enabled"); }
     set { this["utp-enabled"] = value; }
+  }
+
+  /// <summary>
+  /// Gets or sets the ordered transport preference, available from Transmission 4.1.0.
+  /// Supersedes the <c>tcp-enabled</c>/<c>utp-enabled</c> pair, which cannot express
+  /// an ordering.
+  /// </summary>
+  public string[] PreferredTransports
+  {
+    get { return GetValue<string[]>("preferred-transports"); }
+    set { this["preferred-transports"] = value; }
   }
 }

@@ -88,9 +88,47 @@ use the overload that accepts one:
 var client = new Client("URL", httpClient, "PARAM_SESSION_ID", "PARAM_LOGIN", "PARAM_PASS");
 ```
 
+Protocol support
+-------------
+
+Transmission 4.1.0 (RPC semver `6.0.0`) introduced a JSON-RPC 2.0 transport alongside the
+historical bespoke protocol, and renamed every field to `snake_case`. This client speaks
+both and picks one for you:
+
+```C#
+// Default: negotiate. Falls back to the bespoke protocol on older daemons.
+var client = new Client("URL");
+
+// Or pin it.
+var legacy = new Client("URL", protocol: TransmissionProtocol.Bespoke);
+var modern = new Client("URL", protocol: TransmissionProtocol.JsonRpc);
+
+client.Protocol;       // what you asked for (Auto)
+client.ActiveProtocol; // what was negotiated (Bespoke or JsonRpc)
+```
+
+With `TransmissionProtocol.Auto` the daemon's `X-Transmission-Rpc-Version` header — returned
+with the CSRF `409` that every session already pays for — decides the transport, so
+negotiation normally costs no extra round trip. If the header is absent the client probes
+`session-get` once and caches the result for the lifetime of the instance.
+
+The protocol choice does not leak into your code. Field constants, argument keys, response
+properties and sentinel values (`recently-active`, `encryption`) are translated in both
+directions, so the same call works unchanged against a 4.0.x and a 4.1.x daemon.
+
 Breaking changes in 5.0.0
 -------------
 
+- **`TorrentFields` and `SessionFields` constants now hold `snake_case` values** — the
+  Transmission 4.1.0 spelling (`TorrentFields.DOWNLOADDIR` is `"download_dir"`, not
+  `"downloadDir"`). The constant *names* are unchanged, so code that uses them keeps
+  working on every daemon version; only code that hard-codes the raw strings is affected.
+  `SessionFields.CACHESIZEMB` is now `"cache_size_mib"`, following the upstream rename.
+- **`SessionSettings.AlternativeSpeedTimeEnabled` now writes `alt-speed-time-enabled`.**
+  Its setter previously wrote to `bandwidthPriority`, so the property silently did nothing
+  and corrupted an unrelated argument.
+- `TorrentInfo.Webseeds` and the `utp-enabled` session settings are `[Obsolete]`, superseded
+  by `TorrentInfo.WebseedsEx` (Transmission 4.2.0) and `PreferredTransports` (4.1.0).
 - **The synchronous API is gone.** Every RPC call is now asynchronous and suffixed with
   `Async` (`client.TorrentGet(...)` → `await client.TorrentGetAsync(...)`), and
   `ITransmissionClientAsync` has been merged into `ITransmissionClient`.
@@ -104,12 +142,16 @@ Breaking changes in 5.0.0
 Running the tests
 -------------
 
-The test suite consists of integration tests that exercise a real Transmission daemon.
-[Testcontainers](https://dotnet.testcontainers.org/) starts and disposes a
-`linuxserver/transmission` container automatically, so the only prerequisite is a
-running Docker engine:
+The suite mixes fast unit tests for the name/envelope translation with integration tests
+that exercise real Transmission daemons. [Testcontainers](https://dotnet.testcontainers.org/)
+starts and disposes pinned `linuxserver/transmission` containers automatically, so the only
+prerequisite is a running Docker engine:
 
 ```powershell
 dotnet test
 ```
+
+The integration tests cover both halves of the protocol matrix: a 4.1.x daemon (where
+`Auto` negotiates JSON-RPC, and the bespoke transport is additionally forced for one test)
+and a 4.0.x daemon (where `Auto` must stay on the bespoke transport).
 
