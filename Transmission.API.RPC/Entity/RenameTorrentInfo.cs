@@ -1,5 +1,5 @@
-﻿#nullable enable
-using Newtonsoft.Json;
+#nullable enable
+using System.Text.Json.Serialization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,19 +16,19 @@ namespace Transmission.API.RPC.Entity
         /// <summary>
         /// The torrent's unique Id.
         /// </summary>
-        [JsonProperty("id")]
+        [JsonPropertyName("id")]
         public int Id { get; set; }
 
 		/// <summary>
 		/// File path.
 		/// </summary>
-		[JsonProperty("path")]
+		[JsonPropertyName("path")]
 		public string? Path { get; set; }
 
 		/// <summary>
 		/// File name.
 		/// </summary>
-		[JsonProperty("name")]
+		[JsonPropertyName("name")]
 		public string? Name { get; set; }
 	}
 }

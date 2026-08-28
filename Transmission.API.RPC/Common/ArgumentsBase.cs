@@ -22,7 +22,7 @@ namespace Transmission.API.RPC.Common
 
         internal T GetValue<T>(string name)
         {
-            return this.Data.ContainsKey(name) ? (T)Data[name] : default(T);
+            return this.Data.ContainsKey(name) ? (T)Data[name] : default!;
         }
     }
 }

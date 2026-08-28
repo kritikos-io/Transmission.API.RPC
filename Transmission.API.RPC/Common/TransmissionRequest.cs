@@ -1,34 +1,18 @@
-﻿using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace Transmission.API.RPC.Common
 {
 	/// <summary>
-	/// Transmission request 
+	/// Transmission request
 	/// </summary>
-	public class TransmissionRequest
+	public class TransmissionRequest : CommunicateBase
 	{
 		/// <summary>
 		/// Name of the method to invoke
 		/// </summary>
-		[JsonProperty("method")]
-		public string Method;
-
-        /// <summary>
-        /// Data
-        /// </summary>
-        [JsonProperty("arguments")]
-        public Dictionary<string, object> Arguments;
-
-        /// <summary>
-        /// Number (id)
-        /// </summary>
-        [JsonProperty("tag")]
-        public long Tag;
+		[JsonPropertyName("method")]
+		public string Method { get; set; }
 
         /// <summary>
         /// Initialize request
@@ -40,7 +24,7 @@ namespace Transmission.API.RPC.Common
         }
 
         /// <summary>
-        /// Initialize request 
+        /// Initialize request
         /// </summary>
         /// <param name="method">Method name</param>
         /// <param name="arguments">Arguments</param>
@@ -51,7 +35,7 @@ namespace Transmission.API.RPC.Common
 		}
 
         /// <summary>
-        /// Initialize request 
+        /// Initialize request
         /// </summary>
         /// <param name="method">Method name</param>
         /// <param name="arguments">Arguments</param>
@@ -60,14 +44,6 @@ namespace Transmission.API.RPC.Common
             this.Method = method;
             this.Arguments = arguments;
         }
-
-        /// <summary>
-        /// Convert to JSON string
-        /// </summary>
-        /// <returns></returns>
-        public virtual string ToJson()
-        {
-            return JsonConvert.SerializeObject(this, Formatting.Indented);
-        }
     }
 }
+

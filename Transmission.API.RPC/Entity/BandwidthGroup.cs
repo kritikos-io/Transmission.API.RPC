@@ -1,5 +1,5 @@
-﻿#nullable enable
-using Newtonsoft.Json;
+#nullable enable
+using System.Text.Json.Serialization;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -14,37 +14,49 @@ namespace Transmission.API.RPC.Entity
         /// <summary>
         /// Session limits are honored
         /// </summary>
-        [JsonProperty("honorsSessionLimits")]
+        [JsonPropertyName("honorsSessionLimits")]
         public bool? HonorsSessionLimits { get; set; }
 
         /// <summary>
         /// Name of the bandwidth group
         /// </summary>
-        [JsonProperty("name")]
+        [JsonPropertyName("name")]
         public string? Name { get; set; }
 
         /// <summary>
         /// Max global download speed of this bandwidth group (KBps)
         /// </summary>
-        [JsonProperty("speed-limit-down")]
+        [JsonPropertyName("speed-limit-down")]
         public long? SpeedLimitDown { get; set; }
 
         /// <summary>
         /// True means enabled
         /// </summary>
-        [JsonProperty("speed-limit-down-enabled")]
+        [JsonPropertyName("speed-limit-down-enabled")]
         public bool? SpeedLimitDownEnabled { get; set; }
 
         /// <summary>
         /// Max global upload speed of this bandwidth group (KBps)
         /// </summary>
-        [JsonProperty("speed-limit-up")]
+        [JsonPropertyName("speed-limit-up")]
         public long? SpeedLimitUp { get; set; }
 
         /// <summary>
         /// True means enabled
         /// </summary>
-        [JsonProperty("speed-limit-up-enabled")]
+        [JsonPropertyName("speed-limit-up-enabled")]
         public bool? SpeedLimitUpEnabled { get; set; }
+    }
+
+    /// <summary>
+    /// Wraps the <c>group-get</c> RPC response, which nests the array under a "group" key.
+    /// </summary>
+    internal class BandwidthGroupsResponse
+    {
+        /// <summary>
+        /// Bandwidth groups
+        /// </summary>
+        [JsonPropertyName("group")]
+        public BandwidthGroup[]? Group { get; set; }
     }
 }

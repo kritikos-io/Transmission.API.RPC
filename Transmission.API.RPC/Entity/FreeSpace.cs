@@ -1,5 +1,5 @@
-﻿#nullable enable
-using Newtonsoft.Json;
+#nullable enable
+using System.Text.Json.Serialization;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,19 +16,19 @@ namespace Transmission.API.RPC.Entity
         /// <summary>
         /// Path of the queried directory
         /// </summary>
-        [JsonProperty("path")]
+        [JsonPropertyName("path")]
         public string? Path { get; set; }
 
         /// <summary>
         /// The size, in bytes, of the free space in that directory
         /// </summary>
-        [JsonProperty("size-bytes")]
+        [JsonPropertyName("size-bytes")]
         public long? SizeBytes { get; set; }
 
         /// <summary>
         /// the total capacity, in bytes, of that directory
         /// </summary>
-        [JsonProperty("total_size")]
+        [JsonPropertyName("total_size")]
         public long? TotalSize { get; set; }
     }
 }
