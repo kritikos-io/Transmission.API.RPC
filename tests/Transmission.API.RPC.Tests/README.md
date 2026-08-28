@@ -14,13 +14,17 @@ A running Docker engine is the only prerequisite for the integration tests. [Tes
 
 ## Structure
 
-The suite is [TUnit][tunit] on Microsoft.Testing.Platform, across three files:
+The suite is [TUnit][tunit] on Microsoft.Testing.Platform, across five files:
 
 | File | Daemon | Purpose |
 | --- | --- | --- |
 | `RpcNamesTests.cs` | none | Name translation, request envelopes, response parsing. |
+| `ClientPortTestTests.cs` | none | The optional `ip_protocol` port-test argument, asserted on the outgoing body. |
+| `LenientLongConverterTests.cs` | none | Tolerant decoding of the speed-limit fields. |
 | `ClientTests.cs` | `4.1.3-r0-ls359` | The full API surface, over the negotiated JSON-RPC transport. |
 | `ClientLegacyDaemonTests.cs` | `4.0.6-r6-ls326` | The bespoke transport, which is all a 4.0.x daemon speaks. |
+
+The no-daemon classes drive `Client` through an injected `HttpClient` backed by `CapturingHttpMessageHandler`, a test double that records the request body and replies with a canned response.
 
 Together the two integration classes cover the protocol matrix: 4.1.x with `Auto` (resolves to JSON-RPC), 4.1.x with `Bespoke` forced, and 4.0.x with `Auto` (must stay on `Bespoke`). The fourth cell, 4.0.x with JSON-RPC forced, does not exist — the daemon has no such endpoint.
 
@@ -45,6 +49,18 @@ Named `MethodUnderTest_Condition_ExpectedResult`.
 - **`ToJson_Bespoke_UsesLegacyEnvelopeAndNames`** / **`ToJson_JsonRpc_UsesModernEnvelopeAndNames`** — the same request serialises to `{method, tag, arguments}` with legacy names, or to `{jsonrpc, method, id, params}` with snake_case names and `recently_active`.
 - **`ToJson_Encryption_TranslatesValuePerProtocol`** — the value-level `tolerated` ↔ `allowed` rename.
 - **`Parse_JsonRpcSuccess_ExposesResultAsArguments`**, **`Parse_JsonRpcError_ExposesCodeAndErrorString`** and **`TryGetArgument_JsonRpc_TranslatesLegacyKey`** — the JSON-RPC response envelope, including `error.code` / `error.data.error_string`.
+
+### Port test arguments (`ClientPortTestTests`, no daemon)
+
+- **`PortTestAsync_NoProtocol_OmitsIpProtocolArgument`** / **`PortTestAsync_UnknownProtocol_OmitsIpProtocolArgument`** — omitting the argument preserves the pre-4.1.0 behaviour of letting the daemon choose.
+- **`PortTestAsync_Bespoke_SendsLegacyIpProtocolName`** / **`PortTestAsync_JsonRpc_TranslatesToSnakeCaseIpProtocol`** — the argument goes out as `ipProtocol` on the bespoke transport and `ip_protocol` on JSON-RPC.
+- **`PortTestAsync_JsonRpc_ReadsSnakeCaseResponse`** — `port_is_open` and `ip_protocol` are read back through the legacy names.
+
+### Tolerant number decoding (`LenientLongConverterTests`, no daemon)
+
+Transmission 4.1.0 returned the session and bandwidth-group speed limits as fractional numbers before 4.1.1 reverted them to integers, which System.Text.Json rejects for a `long` by default.
+
+- **`Read_SessionSpeedLimitAsInteger_IsUnchanged`**, **`Read_SessionSpeedLimitAsFractionalNumber_TruncatesTowardsZero`**, **`Read_SessionSpeedLimitAsNull_StaysNull`** and **`Read_GroupSpeedLimitAsFractionalNumber_TruncatesTowardsZero`**.
 
 ### Protocol negotiation (`ClientTests`, 4.1.x daemon)
 

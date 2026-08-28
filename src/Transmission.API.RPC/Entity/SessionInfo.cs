@@ -301,6 +301,7 @@ public class SessionInfo
   /// Gets or sets max global download speed (KBps).
   /// </summary>
   [JsonPropertyName("speed-limit-down")]
+  [JsonConverter(typeof(LenientLongConverter))] // Transmission 4.1.0 returned this as a fractional number.
   public long? SpeedLimitDown { get; set; }
 
   /// <summary>
@@ -313,6 +314,7 @@ public class SessionInfo
   ///  Gets or sets max global upload speed (KBps).
   /// </summary>
   [JsonPropertyName("speed-limit-up")]
+  [JsonConverter(typeof(LenientLongConverter))] // Transmission 4.1.0 returned this as a fractional number.
   public long? SpeedLimitUp { get; set; }
 
   /// <summary>
