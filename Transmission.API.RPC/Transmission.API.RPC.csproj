@@ -1,24 +1,42 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <OutputType>Library</OutputType>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-  </PropertyGroup>
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <OutputType>Library</OutputType>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
 
-  <PropertyGroup>
-    <PackageId>Kritikos.Transmission.API.RPC</PackageId>
-    <Version>5.0.0</Version>
-    <IconUrl>https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Transmission_Icon.svg/2000px-Transmission_Icon.svg.png</IconUrl>
-    <Authors>Beatlegger, FatihBAKIR, Andreschort, svonidze, Alexandros Kritikos</Authors>
-    <Owners>Beatlegger</Owners>
-    <RequireLicenseAcceptance>false</RequireLicenseAcceptance>
-    <Description>Async client for Transmission RPC API. Targets .NET 10.</Description>
-    <Copyright>Copyright 2019</Copyright>
-    <tags>Transmission RPC</tags>
-    <PackageProjectUrl>http://github.com/kritikos-io/Transmission.API.RPC</PackageProjectUrl>
-  </PropertyGroup>
+        <!-- NuGet package metadata -->
+        <PackageId>Kritikos.Transmission.API.RPC</PackageId>
+        <Version>5.0.0</Version>
+        <Authors>Beatlegger, FatihBAKIR, Andreschort, svonidze, Alexandros Kritikos</Authors>
+        <Company>Beatlegger</Company>
+        <Description>Async client for Transmission BitTorrent RPC API. Targets .NET 10.</Description>
+        <PackageTags>Transmission;RPC;BitTorrent;Torrent</PackageTags>
+        <Copyright>Copyright © 2026</Copyright>
+
+        <RepositoryUrl>https://github.com/kritikos-io/Transmission.API.RPC</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <PackageProjectUrl>https://github.com/kritikos-io/Transmission.API.RPC</PackageProjectUrl>
+        <PackageReadmeFile>README.nuget.md</PackageReadmeFile>
+        <PackageIcon>icon.png</PackageIcon>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+
+        <!-- Build quality -->
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <IncludeSymbols>true</IncludeSymbols>
+        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+
+        <!-- Source Link -->
+        <PublishRepositoryUrl>true</PublishRepositoryUrl>
+        <EmbedUntrackedSources>true</EmbedUntrackedSources>
+        <Deterministic>true</Deterministic>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="README.nuget.md" Pack="true" PackagePath="\" />
+        <None Include="icon.png" Pack="true" PackagePath="\" />
+    </ItemGroup>
 
 </Project>

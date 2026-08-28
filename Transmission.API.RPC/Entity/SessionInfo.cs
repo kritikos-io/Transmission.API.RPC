@@ -208,7 +208,7 @@ namespace Transmission.API.RPC.Entity
         /// </summary>
         [JsonPropertyName("rename-partial-files")]
         public bool? RenamePartialFiles { get; set; }
-        
+
         /// <summary>
         /// Session ID
         /// </summary>
