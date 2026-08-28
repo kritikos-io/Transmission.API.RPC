@@ -1,48 +1,59 @@
-﻿using System;
-using System.Text;
-using Transmission.API.RPC.Entity;
-using Transmission.API.RPC.Arguments;
+﻿#nullable enable
+using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Net;
 using System.Net.Http;
-using System.Xml.Linq;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Tasks;
+using Transmission.API.RPC.Arguments;
+using Transmission.API.RPC.Common;
+using Transmission.API.RPC.Entity;
 
 namespace Transmission.API.RPC
 {
     /// <summary>
     /// Transmission client
     /// </summary>
-    public partial class Client : ITransmissionClient, ITransmissionClientAsync
+    public class Client : ITransmissionClient
     {
+        private static readonly JsonSerializerOptions _jsonOptions = new()
+        {
+            PropertyNameCaseInsensitive = true
+        };
+
         private readonly HttpClient _httpClient;
-        private readonly string _authorization;
+        private readonly string? _authorization;
         private readonly bool _needAuthorization;
+        private readonly object _sessionLock = new();
+        private readonly object _tagLock = new();
+
+        /// <summary>
+        /// Maximum number of times a request is retried after a 409 (stale session ID)
+        /// </summary>
+        private const int MaxSessionRetries = 3;
+
+        /// <summary>
+        /// Maximum number of times a request is retried after a transient network failure
+        /// </summary>
+        private const int MaxTransientRetries = 5;
 
         /// <summary>
         /// Url to service
         /// </summary>
-        public string Url
-        {
-            get;
-            private set;
-        }
+        public string Url { get; }
 
         /// <summary>
         /// Session ID
         /// </summary>
-        public string SessionID
-        {
-            get;
-            private set;
-        }
+        public string? SessionID { get; private set; }
 
         /// <summary>
         /// Current Tag
         /// </summary>
-        public long CurrentTag
-        {
-            get;
-            private set;
-        }
+        public long CurrentTag { get; private set; }
 
         /// <summary>
         /// Initialize client
@@ -56,40 +67,37 @@ namespace Transmission.API.RPC
         /// <param name="sessionID">Session ID</param>
         /// <param name="login">Login</param>
         /// <param name="password">Password</param>
-        public Client(string url, string sessionID = null, string login = null, string password = null)
+        public Client(string url, string? sessionID = null, string? login = null, string? password = null)
+            : this(url, null, sessionID, login, password)
+        {
+        }
+
+        /// <summary>
+        /// Initialize client with a custom <see cref="HttpClient"/>
+        /// </summary>
+        /// <param name="url">URL to Transmission RPC API. Often it looks like schema://host:port/transmission/rpc </param>
+        /// <param name="httpClient">Custom HttpClient instance (if null, a new instance is created)</param>
+        /// <param name="sessionID">Session ID</param>
+        /// <param name="login">Login</param>
+        /// <param name="password">Password</param>
+        public Client(string url, HttpClient? httpClient, string? sessionID = null, string? login = null, string? password = null)
         {
             this.Url = url;
             this.SessionID = sessionID;
 
-            if (!String.IsNullOrWhiteSpace(login))
+            // When no HttpClient is supplied, build one with a short pooled-connection
+            // lifetime. Transmission aggressively closes keep-alive connections; without
+            // this, HttpClient's default pool hands out half-dead sockets that fail
+            // mid-response with HttpIOException: ResponseEnded under rapid back-to-back
+            // requests.
+            this._httpClient = httpClient ?? new HttpClient(new SocketsHttpHandler
             {
-                var authBytes = Encoding.UTF8.GetBytes(login + ":" + password);
-                var encoded = Convert.ToBase64String(authBytes);
+                // Zero disables connection pooling entirely — each request uses a
+                // fresh TCP connection, avoiding stale-socket ResponseEnded errors.
+                PooledConnectionLifetime = TimeSpan.Zero,
+            });
 
-                this._authorization = "Basic " + encoded;
-                this._needAuthorization = true;
-            }
-        }
-
-        /// <summary>
-        /// Initialize client
-        /// <example>For example
-        /// <code>
-        /// new Transmission.API.RPC.Client("https://website.com:9091/transmission/rpc")
-        /// </code>
-        /// </example>
-        /// </summary>
-        /// <param name="url">URL to Transmission RPC API. Often it looks like schema://host:port/transmission/rpc </param>
-        /// <param name="sessionID">Session ID</param>
-        /// <param name="login">Login</param>
-        /// <param name="password">Password</param>
-        public Client(string url, string sessionID = null, string login = null, string password = null, HttpClient? httpClient = null)
-        {
-            this.Url = url;
-            this.SessionID = sessionID;
-            _httpClient = httpClient ?? new HttpClient();
-
-            if (!String.IsNullOrWhiteSpace(login))
+            if (!string.IsNullOrWhiteSpace(login))
             {
                 var authBytes = Encoding.UTF8.GetBytes(login + ":" + password);
                 var encoded = Convert.ToBase64String(authBytes);
@@ -102,54 +110,79 @@ namespace Transmission.API.RPC
         #region Session methods
 
         /// <summary>
-        /// Close current session (API: session-close)
+        /// Sends the <c>session-close</c> RPC (API spec §4.5).
+        /// <para>
+        /// The spec describes this method as "tells the Transmission session to shut
+        /// down", but empirically it can behave as a no-op on some daemon versions:
+        /// the daemon keeps running and the CSRF <c>X-Transmission-Session-Id</c> is
+        /// not rotated. Use <see cref="ResetSessionId"/> to clear the client-side
+        /// token and force a fresh handshake without relying on daemon behavior.
+        /// </para>
         /// </summary>
-        public void CloseSession()
+        public async Task CloseSessionAsync()
         {
-            CloseSessionAsync().WaitAndUnwrapException();
+            var request = new TransmissionRequest("session-close");
+            await SendRequestAsync(request);
+            ResetSessionId();
+        }
+
+        /// <summary>
+        /// Clears the cached <c>X-Transmission-Session-Id</c> CSRF token on the
+        /// client so that the next RPC request performs a fresh handshake via the
+        /// 409 retry flow. Client-side only — does not contact the daemon.
+        /// </summary>
+        public void ResetSessionId()
+        {
+            lock (_sessionLock)
+            {
+                SessionID = null;
+            }
         }
 
         /// <summary>
         /// Set information to current session (API: session-set)
         /// </summary>
         /// <param name="settings">New session settings</param>
-        public void SetSessionSettings(SessionSettings settings)
+        public async Task SetSessionSettingsAsync(SessionSettings settings)
         {
-            SetSessionSettingsAsync(settings).WaitAndUnwrapException();
+            var request = new TransmissionRequest("session-set", settings);
+            await SendRequestAsync(request);
         }
 
         /// <summary>
         /// Get session stat
         /// </summary>
         /// <returns>Session stat</returns>
-        public Statistic GetSessionStatistic()
+        public async Task<Statistic?> GetSessionStatisticAsync()
         {
-            var task = GetSessionStatisticAsync();
-            task.WaitAndUnwrapException();
-            return task.Result;
+            var request = new TransmissionRequest("session-stats");
+            var response = await SendRequestAsync(request);
+            return response?.Deserialize<Statistic>();
         }
 
         /// <summary>
         /// Get information of current session (API: session-get)
         /// </summary>
         /// <returns>Session information</returns>
-        public SessionInfo GetSessionInformation()
+        public async Task<SessionInfo?> GetSessionInformationAsync()
         {
-            var task = GetSessionInformationAsync();
-            task.WaitAndUnwrapException();
-            return task.Result;
+            var request = new TransmissionRequest("session-get");
+            var response = await SendRequestAsync(request);
+            return response?.Deserialize<SessionInfo>();
         }
 
         /// <summary>
         /// Get information of current session (API: session-get)
         /// </summary>
-		/// <param name="fields">Optional fields of session information</param>
+        /// <param name="fields">Optional fields of session information</param>
         /// <returns>Session information</returns>
-        public SessionInfo GetSessionInformation(string[] fields)
+        public async Task<SessionInfo?> GetSessionInformationAsync(string[] fields)
         {
-            var task = GetSessionInformationAsync(fields);
-            task.WaitAndUnwrapException();
-            return task.Result;
+            var arguments = new Dictionary<string, object> { { "fields", fields } };
+
+            var request = new TransmissionRequest("session-get", arguments);
+            var response = await SendRequestAsync(request);
+            return response?.Deserialize<SessionInfo>();
         }
 
         #endregion
@@ -160,20 +193,43 @@ namespace Transmission.API.RPC
         /// Add torrent (API: torrent-add)
         /// </summary>
         /// <returns>Torrent info (ID, Name and HashString)</returns>
-		public NewTorrentInfo TorrentAdd(NewTorrent torrent)
+        public async Task<NewTorrentInfo?> TorrentAddAsync(NewTorrent torrent)
         {
-            var task = TorrentAddAsync(torrent);
-            task.WaitAndUnwrapException();
-            return task.Result;
+            if (string.IsNullOrWhiteSpace(torrent.Metainfo) && string.IsNullOrWhiteSpace(torrent.Filename))
+                throw new ArgumentException("Either \"filename\" or \"metainfo\" must be included.");
+
+            var request = new TransmissionRequest("torrent-add", torrent);
+            var response = await SendRequestAsync(request);
+
+            if (response?.Arguments == null)
+                return null;
+
+            NewTorrentInfo? result = null;
+
+            if (response.Arguments.TryGetValue("torrent-duplicate", out var dupValue) && dupValue is JsonElement dupElement)
+            {
+                result = dupElement.Deserialize<NewTorrentInfo>(CommunicateBase.EntityOptions);
+                if (result != null)
+                    result.Duplicate = true;
+            }
+            else if (response.Arguments.TryGetValue("torrent-added", out var addValue) && addValue is JsonElement addElement)
+            {
+                result = addElement.Deserialize<NewTorrentInfo>(CommunicateBase.EntityOptions);
+                if (result != null)
+                    result.Duplicate = false;
+            }
+
+            return result;
         }
 
         /// <summary>
         /// Set torrent params (API: torrent-set)
         /// </summary>
         /// <param name="settings">Torrent settings</param>
-        public void TorrentSet(TorrentSettings settings)
+        public async Task TorrentSetAsync(TorrentSettings settings)
         {
-            TorrentSetAsync(settings).WaitAndUnwrapException();
+            var request = new TransmissionRequest("torrent-set", settings);
+            await SendRequestAsync(request);
         }
 
         /// <summary>
@@ -181,11 +237,17 @@ namespace Transmission.API.RPC
         /// </summary>
         /// <param name="fields">Fields of torrents</param>
         /// <returns>Torrents info</returns>
-        public TransmissionTorrents TorrentGetRecentlyActive(string[] fields)
+        public async Task<TransmissionTorrents?> TorrentGetRecentlyActiveAsync(string[] fields)
         {
-            var task = TorrentGetRecentlyActiveAsync(fields);
-            task.WaitAndUnwrapException();
-            return task.Result;
+            var arguments = new Dictionary<string, object>
+            {
+                { "fields", fields },
+                { "ids", "recently-active" }
+            };
+
+            var request = new TransmissionRequest("torrent-get", arguments);
+            var response = await SendRequestAsync(request);
+            return response?.Deserialize<TransmissionTorrents>();
         }
 
         /// <summary>
@@ -194,11 +256,16 @@ namespace Transmission.API.RPC
         /// <param name="fields">Fields of torrents</param>
         /// <param name="ids">IDs of torrents (null or empty for get all torrents)</param>
         /// <returns>Torrents info</returns>
-        public TransmissionTorrents TorrentGet(string[] fields, params long[] ids)
+        public async Task<TransmissionTorrents?> TorrentGetAsync(string[] fields, params long[] ids)
         {
-            var task = TorrentGetAsync(fields, ids);
-            task.WaitAndUnwrapException();
-            return task.Result;
+            var arguments = new Dictionary<string, object> { { "fields", fields } };
+
+            if (ids != null && ids.Length > 0)
+                arguments.Add("ids", ids);
+
+            var request = new TransmissionRequest("torrent-get", arguments);
+            var response = await SendRequestAsync(request);
+            return response?.Deserialize<TransmissionTorrents>();
         }
 
         /// <summary>
@@ -206,28 +273,39 @@ namespace Transmission.API.RPC
         /// </summary>
         /// <param name="ids">Torrents id</param>
         /// <param name="deleteData">Remove data</param>
-        public void TorrentRemove(long[] ids, bool deleteData = false)
+        public async Task TorrentRemoveAsync(long[] ids, bool deleteData = false)
         {
-            TorrentRemoveAsync(ids, deleteData).WaitAndUnwrapException();
+            var arguments = new Dictionary<string, object>
+            {
+                { "ids", ids },
+                { "delete-local-data", deleteData }
+            };
+
+            var request = new TransmissionRequest("torrent-remove", arguments);
+            await SendRequestAsync(request);
         }
 
         #region Torrent Start
+
         /// <summary>
         /// Start torrents (API: torrent-start)
         /// </summary>
         /// <param name="ids">A list of torrent id numbers, sha1 hash strings, or both</param>
-        public void TorrentStart(object[] ids)
+        public async Task TorrentStartAsync(object[] ids)
         {
-            TorrentStartAsync(ids).WaitAndUnwrapException();
+            var request = new TransmissionRequest("torrent-start", new Dictionary<string, object> { { "ids", ids } });
+            await SendRequestAsync(request);
         }
 
         /// <summary>
         /// Start recently active torrents (API: torrent-start)
         /// </summary>
-        public void TorrentStartRecentlyActive()
+        public async Task TorrentStartRecentlyActiveAsync()
         {
-            TorrentStartRecentlyActiveAsync().WaitAndUnwrapException();
+            var request = new TransmissionRequest("torrent-start", new Dictionary<string, object> { { "ids", "recently-active" } });
+            await SendRequestAsync(request);
         }
+
         #endregion
 
         #region Torrent Start Now
@@ -236,37 +314,44 @@ namespace Transmission.API.RPC
         /// Start now torrents (API: torrent-start-now)
         /// </summary>
         /// <param name="ids">A list of torrent id numbers, sha1 hash strings, or both</param>
-        public void TorrentStartNow(object[] ids)
+        public async Task TorrentStartNowAsync(object[] ids)
         {
-            TorrentStartNowAsync(ids).WaitAndUnwrapException();
+            var request = new TransmissionRequest("torrent-start-now", new Dictionary<string, object> { { "ids", ids } });
+            await SendRequestAsync(request);
         }
 
         /// <summary>
         /// Start now recently active torrents (API: torrent-start-now)
         /// </summary>
-        public void TorrentStartNowRecentlyActive()
+        public async Task TorrentStartNowRecentlyActiveAsync()
         {
-            TorrentStartNowRecentlyActiveAsync().WaitAndUnwrapException();
+            var request = new TransmissionRequest("torrent-start-now", new Dictionary<string, object> { { "ids", "recently-active" } });
+            await SendRequestAsync(request);
         }
+
         #endregion
 
         #region Torrent Stop
+
         /// <summary>
         /// Stop torrents (API: torrent-stop)
         /// </summary>
         /// <param name="ids">A list of torrent id numbers, sha1 hash strings, or both</param>
-        public void TorrentStop(object[] ids)
+        public async Task TorrentStopAsync(object[] ids)
         {
-            TorrentStopAsync(ids).WaitAndUnwrapException();
+            var request = new TransmissionRequest("torrent-stop", new Dictionary<string, object> { { "ids", ids } });
+            await SendRequestAsync(request);
         }
 
         /// <summary>
         /// Stop recently active torrents (API: torrent-stop)
         /// </summary>
-        public void TorrentStopRecentlyActive()
+        public async Task TorrentStopRecentlyActiveAsync()
         {
-            TorrentStopRecentlyActiveAsync().WaitAndUnwrapException();
+            var request = new TransmissionRequest("torrent-stop", new Dictionary<string, object> { { "ids", "recently-active" } });
+            await SendRequestAsync(request);
         }
+
         #endregion
 
         #region Torrent Verify
@@ -275,17 +360,19 @@ namespace Transmission.API.RPC
         /// Verify torrents (API: torrent-verify)
         /// </summary>
         /// <param name="ids">A list of torrent id numbers, sha1 hash strings, or both</param>
-        public void TorrentVerify(object[] ids)
+        public async Task TorrentVerifyAsync(object[] ids)
         {
-            TorrentVerifyAsync(ids).WaitAndUnwrapException();
+            var request = new TransmissionRequest("torrent-verify", new Dictionary<string, object> { { "ids", ids } });
+            await SendRequestAsync(request);
         }
 
         /// <summary>
         /// Verify recently active torrents (API: torrent-verify)
         /// </summary>
-        public void TorrentVerifyRecentlyActive()
+        public async Task TorrentVerifyRecentlyActiveAsync()
         {
-            TorrentVerifyRecentlyActiveAsync().WaitAndUnwrapException();
+            var request = new TransmissionRequest("torrent-verify", new Dictionary<string, object> { { "ids", "recently-active" } });
+            await SendRequestAsync(request);
         }
 
         #endregion
@@ -296,17 +383,19 @@ namespace Transmission.API.RPC
         /// Reannounce torrents (API: torrent-reannounce)
         /// </summary>
         /// <param name="ids">A list of torrent id numbers, sha1 hash strings, or both</param>
-        public void TorrentReannounce(object[] ids)
+        public async Task TorrentReannounceAsync(object[] ids)
         {
-            TorrentReannounceAsync(ids).WaitAndUnwrapException();
+            var request = new TransmissionRequest("torrent-reannounce", new Dictionary<string, object> { { "ids", ids } });
+            await SendRequestAsync(request);
         }
 
         /// <summary>
         /// Reannounce recently active torrents (API: torrent-reannounce)
         /// </summary>
-        public void TorrentReannounceRecentlyActive()
+        public async Task TorrentReannounceRecentlyActiveAsync()
         {
-            TorrentReannounceRecentlyActiveAsync().WaitAndUnwrapException();
+            var request = new TransmissionRequest("torrent-reannounce", new Dictionary<string, object> { { "ids", "recently-active" } });
+            await SendRequestAsync(request);
         }
 
         #endregion
@@ -317,36 +406,40 @@ namespace Transmission.API.RPC
         /// Move torrents in queue on top (API: queue-move-top)
         /// </summary>
         /// <param name="ids">Torrents id</param>
-        public void TorrentQueueMoveTop(long[] ids)
+        public async Task TorrentQueueMoveTopAsync(long[] ids)
         {
-            TorrentQueueMoveTopAsync(ids).WaitAndUnwrapException();
+            var request = new TransmissionRequest("queue-move-top", new Dictionary<string, object> { { "ids", ids } });
+            await SendRequestAsync(request);
         }
 
         /// <summary>
         /// Move up torrents in queue (API: queue-move-up)
         /// </summary>
         /// <param name="ids"></param>
-        public void TorrentQueueMoveUp(long[] ids)
+        public async Task TorrentQueueMoveUpAsync(long[] ids)
         {
-            TorrentQueueMoveUpAsync(ids).WaitAndUnwrapException();
+            var request = new TransmissionRequest("queue-move-up", new Dictionary<string, object> { { "ids", ids } });
+            await SendRequestAsync(request);
         }
 
         /// <summary>
         /// Move down torrents in queue (API: queue-move-down)
         /// </summary>
         /// <param name="ids"></param>
-        public void TorrentQueueMoveDown(long[] ids)
+        public async Task TorrentQueueMoveDownAsync(long[] ids)
         {
-            TorrentQueueMoveDownAsync(ids).WaitAndUnwrapException();
+            var request = new TransmissionRequest("queue-move-down", new Dictionary<string, object> { { "ids", ids } });
+            await SendRequestAsync(request);
         }
 
         /// <summary>
         /// Move torrents to bottom in queue  (API: queue-move-bottom)
         /// </summary>
         /// <param name="ids"></param>
-        public void TorrentQueueMoveBottom(long[] ids)
+        public async Task TorrentQueueMoveBottomAsync(long[] ids)
         {
-            TorrentQueueMoveBottomAsync(ids).WaitAndUnwrapException();
+            var request = new TransmissionRequest("queue-move-bottom", new Dictionary<string, object> { { "ids", ids } });
+            await SendRequestAsync(request);
         }
 
         #endregion
@@ -357,9 +450,17 @@ namespace Transmission.API.RPC
         /// <param name="ids">Torrent ids</param>
         /// <param name="location">The new torrent location</param>
         /// <param name="move">Move from previous location</param>
-        public void TorrentSetLocation(long[] ids, string location, bool move)
+        public async Task TorrentSetLocationAsync(long[] ids, string location, bool move)
         {
-            TorrentSetLocationAsync(ids, location, move).WaitAndUnwrapException();
+            var arguments = new Dictionary<string, object>
+            {
+                { "ids", ids },
+                { "location", location },
+                { "move", move }
+            };
+
+            var request = new TransmissionRequest("torrent-set-location", arguments);
+            await SendRequestAsync(request);
         }
 
         /// <summary>
@@ -368,11 +469,18 @@ namespace Transmission.API.RPC
         /// <param name="id">The torrent whose path will be renamed</param>
         /// <param name="path">The path to the file or folder that will be renamed</param>
         /// <param name="name">The file or folder's new name</param>
-		public RenameTorrentInfo TorrentRenamePath(long id, string path, string name)
+        public async Task<RenameTorrentInfo?> TorrentRenamePathAsync(long id, string path, string name)
         {
-            var task = TorrentRenamePathAsync(id, path, name);
-            task.WaitAndUnwrapException();
-            return task.Result;
+            var arguments = new Dictionary<string, object>
+            {
+                { "ids", new long[] { id } },
+                { "path", path },
+                { "name", name }
+            };
+
+            var request = new TransmissionRequest("torrent-rename-path", arguments);
+            var response = await SendRequestAsync(request);
+            return response?.Deserialize<RenameTorrentInfo>();
         }
 
         #endregion
@@ -383,11 +491,11 @@ namespace Transmission.API.RPC
         /// Get bandwidth groups (API: group-get)
         /// </summary>
         /// <returns></returns>
-        public BandwidthGroup[] BandwidthGroupGet()
+        public async Task<BandwidthGroup[]?> BandwidthGroupGetAsync()
         {
-            var task = BandwidthGroupGetAsync();
-            task.WaitAndUnwrapException();
-            return task.Result;
+            var request = new TransmissionRequest("group-get");
+            var response = await SendRequestAsync(request);
+            return response?.Deserialize<BandwidthGroupsResponse>()?.Group;
         }
 
         /// <summary>
@@ -395,58 +503,176 @@ namespace Transmission.API.RPC
         /// </summary>
         /// <param name="groups">Optional names of groups to get</param>
         /// <returns></returns>
-        public BandwidthGroup[] BandwidthGroupGet(string[] groups)
+        public async Task<BandwidthGroup[]?> BandwidthGroupGetAsync(string[] groups)
         {
-            var task = BandwidthGroupGetAsync(groups);
-            task.WaitAndUnwrapException();
-            return task.Result;
+            var arguments = new Dictionary<string, object> { { "group", groups } };
+
+            var request = new TransmissionRequest("group-get", arguments);
+            var response = await SendRequestAsync(request);
+            return response?.Deserialize<BandwidthGroupsResponse>()?.Group;
         }
 
         /// <summary>
         /// Set bandwidth groups (API: group-set)
         /// </summary>
         /// <param name="group">A bandwidth group to set</param>
-        public void BandwidthGroupSet(BandwidthGroupSettings group)
+        public async Task BandwidthGroupSetAsync(BandwidthGroupSettings group)
         {
-            BandwidthGroupGetAsync().WaitAndUnwrapException();
+            var request = new TransmissionRequest("group-set", group);
+            await SendRequestAsync(request);
         }
 
         #endregion
 
         #region System
+
         /// <summary>
         /// See if your incoming peer port is accessible from the outside world (API: port-test)
         /// </summary>
-        /// <returns>Accessible state</returns>
-        public Tuple<bool?, PortTestProtocol> PortTest()
+        /// <returns>A Tuple with a boolean of whether the port test succeeded, and a PortTestProtocol enum of which protocol was used for the test</returns>
+        public async Task<Tuple<bool?, PortTestProtocol>> PortTestAsync()
         {
-            var task = PortTestAsync();
-            task.WaitAndUnwrapException();
-            return task.Result;
+            var request = new TransmissionRequest("port-test");
+            var response = await SendRequestAsync(request);
+
+            bool? isOpen = null;
+            PortTestProtocol protocol = PortTestProtocol.Unknown;
+
+            if (response?.Arguments != null)
+            {
+                if (response.Arguments.TryGetValue("port-is-open", out var openValue) && openValue is JsonElement openElement)
+                    isOpen = openElement.GetBoolean();
+
+                if (response.Arguments.TryGetValue("ipProtocol", out var protocolValue) &&
+                    protocolValue is JsonElement protocolElement &&
+                    protocolElement.ValueKind == JsonValueKind.String)
+                {
+                    protocol = protocolElement.GetString() switch
+                    {
+                        "ipv4" => PortTestProtocol.IPv4,
+                        "ipv6" => PortTestProtocol.IPV6,
+                        _ => PortTestProtocol.Unknown
+                    };
+                }
+            }
+
+            return new Tuple<bool?, PortTestProtocol>(isOpen, protocol);
         }
 
         /// <summary>
         /// Update blocklist (API: blocklist-update)
         /// </summary>
         /// <returns>Blocklist size</returns>
-        public long? BlocklistUpdate()
+        public async Task<long?> BlocklistUpdateAsync()
         {
-            var task = BlocklistUpdateAsync();
-            task.WaitAndUnwrapException();
-            return task.Result;
+            var request = new TransmissionRequest("blocklist-update");
+            var response = await SendRequestAsync(request);
+
+            if (response?.Arguments != null &&
+                response.Arguments.TryGetValue("blocklist-size", out var value) &&
+                value is JsonElement element)
+                return element.GetInt64();
+
+            return null;
         }
 
         /// <summary>
         /// Get free space is available in a client-specified folder.
         /// </summary>
         /// <param name="path">The directory to query</param>
-        public FreeSpace FreeSpace(string path)
+        public async Task<FreeSpace?> FreeSpaceAsync(string path)
         {
-            var task = FreeSpaceAsync(path);
-            task.WaitAndUnwrapException();
-            return task.Result;
+            var arguments = new Dictionary<string, object> { { "path", path } };
+
+            var request = new TransmissionRequest("free-space", arguments);
+            var response = await SendRequestAsync(request);
+            return response?.Deserialize<FreeSpace>();
         }
 
         #endregion
+
+        private async Task<TransmissionResponse?> SendRequestAsync(TransmissionRequest request)
+        {
+            long tag;
+            lock (_tagLock)
+            {
+                tag = ++CurrentTag;
+            }
+            request.Tag = tag;
+
+            for (int attempt = 0; attempt <= MaxSessionRetries; attempt++)
+            {
+                string? sessionId;
+                lock (_sessionLock)
+                {
+                    sessionId = SessionID;
+                }
+
+                for (int retry = 0; retry <= MaxTransientRetries; retry++)
+                {
+                    try
+                    {
+                        var httpRequest = new HttpRequestMessage(HttpMethod.Post, Url);
+
+                        if (sessionId != null)
+                            httpRequest.Headers.Add("X-Transmission-Session-Id", sessionId);
+
+                        // Force a fresh TCP connection each request. Transmission
+                        // aggressively closes keep-alive connections, and HttpClient's
+                        // connection pool otherwise hands out half-dead sockets that
+                        // fail mid-response with HttpIOException: ResponseEnded.
+                        httpRequest.Headers.ConnectionClose = true;
+
+                        if (_needAuthorization)
+                            httpRequest.Headers.Add("Authorization", _authorization);
+
+                        httpRequest.Content = new StringContent(request.ToJson(), Encoding.UTF8, "application/json-rpc");
+
+                        using var httpResponse = await _httpClient.SendAsync(httpRequest);
+
+                        if (httpResponse.IsSuccessStatusCode)
+                        {
+                            var responseString = await httpResponse.Content.ReadAsStringAsync();
+                            var result = JsonSerializer.Deserialize<TransmissionResponse>(responseString, _jsonOptions);
+
+                            if (result?.Result != "success")
+                                throw new RequestFailedException(result?.Result ?? "unknown error");
+
+                            return result;
+                        }
+                        else if (httpResponse.StatusCode == HttpStatusCode.Conflict)
+                        {
+                            if (httpResponse.Headers.TryGetValues("X-Transmission-Session-Id", out var values))
+                            {
+                                var newSessionId = values.First();
+                                lock (_sessionLock)
+                                {
+                                    SessionID = newSessionId;
+                                }
+                            }
+                            else
+                                throw new SessionIdException();
+
+                            // Break the inner retry loop to retry the outer loop with the new session ID
+                            break;
+                        }
+                        else
+                            throw new HttpRequestException($"Unexpected status code: {httpResponse.StatusCode}");
+                    }
+                    catch (HttpRequestException) when (retry < MaxTransientRetries)
+                    {
+                        await Task.Delay(TimeSpan.FromMilliseconds(250 * Math.Pow(2, retry)));
+                    }
+                    catch (IOException) when (retry < MaxTransientRetries)
+                    {
+                        // HttpIOException (ResponseEnded) can surface as a bare IOException
+                        // from ReadAsStringAsync when the server closes mid-stream — retry.
+                        await Task.Delay(TimeSpan.FromMilliseconds(250 * Math.Pow(2, retry)));
+                    }
+                }
+            }
+
+            throw new SessionIdException();
+        }
     }
 }
