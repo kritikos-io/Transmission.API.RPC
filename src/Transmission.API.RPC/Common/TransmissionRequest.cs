@@ -1,49 +1,49 @@
-﻿using System.Collections.Generic;
+﻿namespace Kritikos.Transmission.API.RPC.Common;
+
 using System.Text.Json.Serialization;
 
-namespace Kritikos.Transmission.API.RPC.Common
+/// <summary>
+/// Transmission request.
+/// </summary>
+public class TransmissionRequest : CommunicateBase
 {
-	/// <summary>
-	/// Transmission request
-	/// </summary>
-	public class TransmissionRequest : CommunicateBase
-	{
-		/// <summary>
-		/// Name of the method to invoke
-		/// </summary>
-		[JsonPropertyName("method")]
-		public string Method { get; set; }
+  /// <summary>
+  /// Gets or sets name of the method to invoke.
+  /// </summary>
+  [JsonPropertyName("method")]
+  public string Method { get; set; }
 
-        /// <summary>
-        /// Initialize request
-        /// </summary>
-        /// <param name="method">Method name</param>
-        public TransmissionRequest(string method)
-        {
-            this.Method = method;
-        }
+  /// <summary>
+  /// Initializes a new instance of the <see cref="TransmissionRequest"/> class.
+  /// Initialize request.
+  /// </summary>
+  /// <param name="method">Method name.</param>
+  public TransmissionRequest(string method)
+  {
+    this.Method = method;
+  }
 
-        /// <summary>
-        /// Initialize request
-        /// </summary>
-        /// <param name="method">Method name</param>
-        /// <param name="arguments">Arguments</param>
-		public TransmissionRequest(string method, ArgumentsBase arguments)
-		{
-			this.Method = method;
-			this.Arguments = arguments.Data;
-		}
+  /// <summary>
+  /// Initializes a new instance of the <see cref="TransmissionRequest"/> class.
+  /// Initialize request.
+  /// </summary>
+  /// <param name="method">Method name.</param>
+  /// <param name="arguments">Arguments.</param>
+  public TransmissionRequest(string method, ArgumentsBase arguments)
+  {
+    this.Method = method;
+    this.Arguments = arguments.Data;
+  }
 
-        /// <summary>
-        /// Initialize request
-        /// </summary>
-        /// <param name="method">Method name</param>
-        /// <param name="arguments">Arguments</param>
-        public TransmissionRequest(string method, Dictionary<string, object> arguments)
-        {
-            this.Method = method;
-            this.Arguments = arguments;
-        }
-    }
+  /// <summary>
+  /// Initializes a new instance of the <see cref="TransmissionRequest"/> class.
+  /// Initialize request.
+  /// </summary>
+  /// <param name="method">Method name.</param>
+  /// <param name="arguments">Arguments.</param>
+  public TransmissionRequest(string method, Dictionary<string, object> arguments)
+  {
+    this.Method = method;
+    this.Arguments = arguments;
+  }
 }
-

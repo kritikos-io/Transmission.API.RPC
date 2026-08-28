@@ -1,94 +1,88 @@
+namespace Kritikos.Transmission.API.RPC.Entity;
+
 #nullable enable
 using System.Text.Json.Serialization;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace Kritikos.Transmission.API.RPC.Entity
+/// <summary>
+/// Statistic.
+/// </summary>
+public class Statistic
 {
-    /// <summary>
-    /// Statistic
-    /// </summary>
-    public class Statistic
-    {
-        /// <summary>
-        /// Active torrent count
-        /// </summary>
-        [JsonPropertyName("activeTorrentCount")]
-        public long? ActiveTorrentCount { get; set; }
+  /// <summary>
+  /// Gets or sets active torrent count.
+  /// </summary>
+  [JsonPropertyName("activeTorrentCount")]
+  public long? ActiveTorrentCount { get; set; }
 
-        /// <summary>
-        /// Download speed
-        /// </summary>
-        [JsonPropertyName("downloadSpeed")]
-        public long? downloadSpeed{ get; set; }
+  /// <summary>
+  /// Gets or sets download speed.
+  /// </summary>
+  [JsonPropertyName("downloadSpeed")]
+  public long? DownloadSpeed { get; set; }
 
-        /// <summary>
-        /// Paused torrent count
-        /// </summary>
-        [JsonPropertyName("pausedTorrentCount")]
-        public long? pausedTorrentCount{ get; set; }
+  /// <summary>
+  /// Gets or sets paused torrent count.
+  /// </summary>
+  [JsonPropertyName("pausedTorrentCount")]
+  public long? PausedTorrentCount { get; set; }
 
-        /// <summary>
-        /// Torrent count
-        /// </summary>
-        [JsonPropertyName("torrentCount")]
-        public long? torrentCount{ get; set; }
+  /// <summary>
+  /// Gets or sets torrent count.
+  /// </summary>
+  [JsonPropertyName("torrentCount")]
+  public long? TorrentCount { get; set; }
 
-        /// <summary>
-        /// Upload speed
-        /// </summary>
-        [JsonPropertyName("uploadSpeed")]
-        public long? uploadSpeed{ get; set; }
-   
-        /// <summary>
-        /// Cumulative stats
-        /// </summary>
-        [JsonPropertyName("cumulative-stats")]
-        public CommonStatistic? CumulativeStats { get; set; }
- 
-        /// <summary>
-        /// Current stats
-        /// </summary>
-        [JsonPropertyName("current-stats")]
-        public CommonStatistic? CurrentStats { get; set; }
-    }
+  /// <summary>
+  /// Gets or sets upload speed.
+  /// </summary>
+  [JsonPropertyName("uploadSpeed")]
+  public long? UploadSpeed { get; set; }
 
-    /// <summary>
-    /// Common statistic
-    /// </summary>
-    public class CommonStatistic
-    {
-        /// <summary>
-        /// Uploaded bytes
-        /// </summary>
-        [JsonPropertyName("uploadedBytes")]
-        public long? UploadedBytes{ get; set; }
-        
-        /// <summary>
-        /// Downloaded bytes
-        /// </summary>
-        [JsonPropertyName("downloadedBytes")]
-        public long? DownloadedBytes{ get; set; }
+  /// <summary>
+  /// Gets or sets cumulative stats.
+  /// </summary>
+  [JsonPropertyName("cumulative-stats")]
+  public CommonStatistic? CumulativeStats { get; set; }
 
-        /// <summary>
-        /// Files added
-        /// </summary>
-        [JsonPropertyName("filesAdded")]
-        public long? FilesAdded{ get; set; }
+  /// <summary>
+  /// Gets or sets current stats.
+  /// </summary>
+  [JsonPropertyName("current-stats")]
+  public CommonStatistic? CurrentStats { get; set; }
+}
 
-        /// <summary>
-        /// Session count
-        /// </summary>
-        [JsonPropertyName("SessionCount")]
-        public long? SessionCount{ get; set; }
+/// <summary>
+/// Common statistic.
+/// </summary>
+public class CommonStatistic
+{
+  /// <summary>
+  /// Gets or sets uploaded bytes.
+  /// </summary>
+  [JsonPropertyName("uploadedBytes")]
+  public long? UploadedBytes { get; set; }
 
-        /// <summary>
-        /// Seconds active
-        /// </summary>
-        [JsonPropertyName("SecondsActive")]
-        public long? SecondsActive{ get; set; }
-    }
+  /// <summary>
+  /// Gets or sets downloaded bytes.
+  /// </summary>
+  [JsonPropertyName("downloadedBytes")]
+  public long? DownloadedBytes { get; set; }
+
+  /// <summary>
+  /// Gets or sets files added.
+  /// </summary>
+  [JsonPropertyName("filesAdded")]
+  public long? FilesAdded { get; set; }
+
+  /// <summary>
+  /// Gets or sets session count.
+  /// </summary>
+  [JsonPropertyName("SessionCount")]
+  public long? SessionCount { get; set; }
+
+  /// <summary>
+  /// Gets or sets seconds active.
+  /// </summary>
+  [JsonPropertyName("SecondsActive")]
+  public long? SecondsActive { get; set; }
 }

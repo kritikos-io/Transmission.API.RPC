@@ -1,52 +1,46 @@
+namespace Kritikos.Transmission.API.RPC.Entity;
+
 #nullable enable
 using System.Text.Json.Serialization;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace Kritikos.Transmission.API.RPC.Entity
+/// <summary>
+/// Units.
+/// </summary>
+public class Units
 {
-    /// <summary>
-    /// Units
-    /// </summary>
-    public class Units
-    {
-        /// <summary>
-        /// Speed units
-        /// </summary>
-        [JsonPropertyName("speed-units")]
-        public string[]? SpeedUnits { get; set; }
+  /// <summary>
+  /// Gets or sets speed units.
+  /// </summary>
+  [JsonPropertyName("speed-units")]
+  public string[]? SpeedUnits { get; set; }
 
-        /// <summary>
-        /// Speed bytes
-        /// </summary>
-        [JsonPropertyName("speed-bytes")]
-        public long? SpeedBytes { get; set; }
+  /// <summary>
+  /// Gets or sets speed bytes.
+  /// </summary>
+  [JsonPropertyName("speed-bytes")]
+  public long? SpeedBytes { get; set; }
 
-        /// <summary>
-        /// Size units
-        /// </summary>
-        [JsonPropertyName("size-units")]
-        public string[]? SizeUnits { get; set; }
+  /// <summary>
+  /// Gets or sets size units.
+  /// </summary>
+  [JsonPropertyName("size-units")]
+  public string[]? SizeUnits { get; set; }
 
-        /// <summary>
-        /// Size bytes
-        /// </summary>
-        [JsonPropertyName("size-bytes")]
-        public long? SizeBytes { get; set; }
+  /// <summary>
+  /// Gets or sets size bytes.
+  /// </summary>
+  [JsonPropertyName("size-bytes")]
+  public long? SizeBytes { get; set; }
 
-        /// <summary>
-        /// Memory units
-        /// </summary>
-        [JsonPropertyName("memory-units")]
-        public string[]? MemoryUnits { get; set; }
+  /// <summary>
+  /// Gets or sets memory units.
+  /// </summary>
+  [JsonPropertyName("memory-units")]
+  public string[]? MemoryUnits { get; set; }
 
-        /// <summary>
-        /// Memory bytes
-        /// </summary>
-        [JsonPropertyName("memory-bytes")]
-        public long? MemoryBytes { get; set; }
-    }
+  /// <summary>
+  /// Gets or sets memory bytes.
+  /// </summary>
+  [JsonPropertyName("memory-bytes")]
+  public long? MemoryBytes { get; set; }
 }
