@@ -78,6 +78,7 @@ public class SessionInfo
   /// Gets or sets maximum size of the disk cache (MB).
   /// </summary>
   [JsonPropertyName("cache-size-mb")]
+  [Obsolete("Deprecated in Transmission 4.2.0. The memory cache is being removed and this setting is unused; it will be removed in Transmission 5.0.0.")]
   public long? CacheSizeMb { get; set; }
 
   /// <summary>
@@ -363,12 +364,14 @@ public class SessionInfo
   /// Gets or sets the current RPC API version.
   /// </summary>
   [JsonPropertyName("rpc-version")]
+  [Obsolete("Deprecated in Transmission 4.1.0. Use RpcVersionSemver instead.")]
   public long? RpcVersion { get; set; }
 
   /// <summary>
   /// Gets or sets the minimum RPC API version supported.
   /// </summary>
   [JsonPropertyName("rpc-version-minimum")]
+  [Obsolete("Deprecated in Transmission 4.1.0. Use RpcVersionSemver instead.")]
   public long? RpcVersionMinimum { get; set; }
 
   /// <summary>

@@ -101,6 +101,7 @@ public class SessionSettings : ArgumentsBase
   /// <summary>
   /// Gets or sets maximum size of the disk cache (MB).
   /// </summary>
+  [Obsolete("Deprecated in Transmission 4.2.0. The memory cache is being removed and this setting is unused; it will be removed in Transmission 5.0.0.")]
   public long CacheSizeMb
   {
     get { return GetValue<long>("cache-size-mb"); }

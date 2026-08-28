@@ -131,6 +131,11 @@ Breaking changes in 5.0.0
   by `TorrentInfo.WebseedsEx` (Transmission 4.2.0) and `PreferredTransports` (4.1.0).
   `SessionInfo.TcpEnabled` is `[Obsolete]` for the same reason, and exists on `SessionInfo`
   only — `session-set` rejects it.
+- **Further members are now `[Obsolete]`,** tracking upstream deprecations: `CacheSizeMb`
+  (the memory cache is being removed in Transmission 5.0.0), `SessionInfo.RpcVersion` and
+  `RpcVersionMinimum` (use `RpcVersionSemver`), and `TorrentInfo.ManualAnnounceTime` (which
+  the spec notes never worked). All still deserialise, so they remain readable for
+  diagnostics.
 - **The synchronous API is gone.** Every RPC call is now asynchronous and suffixed with
   `Async` (`client.TorrentGet(...)` → `await client.TorrentGetAsync(...)`), and
   `ITransmissionClientAsync` has been merged into `ITransmissionClient`.

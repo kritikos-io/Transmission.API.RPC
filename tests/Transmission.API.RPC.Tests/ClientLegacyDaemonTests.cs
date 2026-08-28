@@ -119,7 +119,7 @@ public class ClientLegacyDaemonTests
 
     await Assert.That(info!.DownloadDirectory).IsNotNull();
     await Assert.That(info.ConfigDirectory).IsNotNull();
-    await Assert.That(info.RpcVersion).IsNotNull();
+    await Assert.That(info.RpcVersionSemver).IsNotNull();
   }
 
   [Test]

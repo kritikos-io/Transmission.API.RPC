@@ -216,6 +216,7 @@ public class TorrentInfo
   /// Gets or sets manual announce time.
   /// </summary>
   [JsonPropertyName("manualAnnounceTime")]
+  [Obsolete("Deprecated in Transmission 4.1.0. It never worked; do not use it.")]
   public long? ManualAnnounceTime { get; set; }
 
   /// <summary>
