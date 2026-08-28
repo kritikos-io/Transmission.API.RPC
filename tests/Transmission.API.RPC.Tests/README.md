@@ -1,0 +1,82 @@
+# Transmission.API.RPC.Tests
+
+Integration test suite for `Transmission.API.RPC`, running every assertion against a real Transmission daemon over RPC.
+
+## Getting Started
+
+```powershell
+dotnet test                                                        # all tests
+dotnet test --treenode-filter "/*/*/ClientTests/FreeSpaceAsync*"   # a subset
+```
+
+The only prerequisite is a running Docker engine. [Testcontainers][testcontainers] starts a `linuxserver/transmission` container, binds the RPC port to a random host port, and disposes it once the class finishes, so no local Transmission install is needed. The `Data/ubuntu-10.04.4-server-amd64.iso.torrent` fixture is copied to the output directory by the project file.
+
+## Structure
+
+The suite is [TUnit][tunit] on Microsoft.Testing.Platform, in a single file, `ClientTests.cs`, holding a single `ClientTests` class marked `[NotInParallel]`. The tests share one daemon and one torrent, so they must run serially.
+
+TUnit constructs a fresh instance of the test class for every test, so the shared daemon state lives in `static` fields owned by the `[Before(Class)]` / `[After(Class)]` hooks. `StartDaemonAsync` starts the container, builds the `Client`, and adds the Ubuntu torrent in `Paused` mode, exposing `torrentId` and `torrentHashString`; `StopDaemonAsync` disposes the container, which takes the daemon and all its state with it.
+
+There is no separate unit-test project. Unit coverage over a mocked `HttpMessageHandler` is a separate piece of work if it is ever needed.
+
+> [!IMPORTANT]
+> Two details in the class hook are load-bearing. The client is built from `container.Hostname`, but `localhost` is rewritten to `127.0.0.1`: Docker publishes the mapped port on IPv4 only, so resolving `localhost` tries `::1` first and burns a ~21 s TCP SYN timeout on *every* request, turning a ten-second run into minutes. The client is also created as `new Client(url)` — **without** a custom `HttpClient` — because `Client.cs` builds its default one with `SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.Zero }`, disabling connection pooling. If you ever pass a custom `HttpClient` here, set `PooledConnectionLifetime = TimeSpan.Zero` explicitly or the `ResponseEnded` flakiness returns.
+
+## Test Summary
+
+30 `[Test]` methods, named `MethodUnderTest_Condition_ExpectedResult`.
+
+### Torrent CRUD
+
+- **`TorrentAddAsync_TorrentFile_ReturnsIdAndHash`** — asserts the class hook added the torrent (`torrentId != 0`, `torrentHashString != null`).
+- **`TorrentAddAsync_MagnetLink_ReturnsTorrentWithId`** — adds a magnet link with a random SHA-1 hash, checks the returned id, then removes it.
+- **`TorrentGetAsync_AllFields_ReturnsTorrents`** — `TorrentGetAsync(ALL_FIELDS)` returns a non-empty array.
+- **`TorrentGetAsync_KnownId_ReturnsMatchingTorrent`** — filtering by `torrentId` returns exactly that torrent.
+- **`TorrentGetRecentlyActiveAsync_AllFields_ReturnsResult`** — the `recently-active` overload returns a result.
+- **`TorrentSetAsync_TrackerRemove_RemovesTracker`** — removing a tracker via `TorrentSetAsync` shrinks `Trackers.Length`. Uses the `[Obsolete]` `TrackerRemove` on purpose, so `CS0618` is suppressed locally.
+- **`TorrentSetAsync_FilesUnwanted_MarksFileUnwanted`** — regression test for the file-index-as-string bug: `files-unwanted` and `priority-*` must be sent as numbers or the daemon silently ignores them. Asserts `FileStats[0].Wanted` becomes `false`.
+- **`TorrentRenamePathAsync_ExistingFile_ReturnsRenamedTorrent`** — renames the first file, then restores the original name.
+- **`TorrentRemoveAsync_AddedTorrent_RemovesFromList`** — adds a separate torrent via a magnet link with a **random SHA-1 hash**, so Transmission cannot answer `torrent-duplicate` with the shared torrent's id, then removes it and confirms it is gone.
+
+### Session
+
+- **`GetSessionInformationAsync_RunningDaemon_ReturnsVersion`** — returns a `SessionInfo` with a non-null `Version`.
+- **`SetSessionSettingsAsync_SpeedLimitUp_UpdatesSession`** — saves `SpeedLimitUp`, sets it to 100, verifies, restores the original value.
+- **`GetSessionStatisticAsync_RunningDaemon_ReturnsNonNegativeCounters`** — non-negative `ActiveTorrentCount`, `DownloadSpeed` and `UploadSpeed`.
+- **`FreeSpaceAsync_RootPath_ReturnsNonNegativeSize`** — `FreeSpaceAsync("/")` returns `>= 0`.
+- **`PortTestAsync_RunningDaemon_ReturnsDefinedProtocol`** — the returned protocol is a defined enum value; openness itself depends on the network, so it is not asserted.
+- **`BandwidthGroupGetAsync_AfterSet_ReturnsGroup`** — creates a uniquely named group via `BandwidthGroupSetAsync` and reads it back.
+
+### Queue
+
+- **`TorrentQueueMoveTopAsync_KnownTorrent_Succeeds`**, **`…MoveUpAsync_…`**, **`…MoveDownAsync_…`** and **`…MoveBottomAsync_…`** — smoke tests for the `queue-move-*` RPCs; they pass if the call does not throw.
+
+### Torrent Control
+
+- **`TorrentSetLocationAsync_SameDirectory_Succeeds`** — Transmission requires an absolute path, so the test reads the current `downloadDir` from `session-get` and calls `TorrentSetLocationAsync` with `move: false`, making it a side-effect-free no-op.
+- **`TorrentStartAsync_KnownTorrent_Succeeds`**, **`…StartNowAsync_…`**, **`…StopAsync_…`**, **`…VerifyAsync_…`** and **`…ReannounceAsync_…`** — smoke tests of the matching RPCs against the shared torrent.
+- **`TorrentStartRecentlyActiveAsync_NoArguments_Succeeds`** and its `StartNow`, `Stop`, `Verify` and `Reannounce` siblings — the argument-less overloads, which send `ids: "recently-active"`.
+
+## Caveats
+
+### `session-close` is deliberately uncovered
+
+The suite used to contain a `CloseSession_Test`. It was removed — not because `session-close` stops the daemon (empirically, on Transmission 4.1.x it keeps running) but because it invalidates server-side session state such that subsequent `torrent-get` by id calls against the shared daemon start returning empty results. Three runs in five failed afterwards on the tests that look the shared torrent up by id.
+
+`CloseSessionAsync` therefore calls `ResetSessionId()` after the RPC so the next request performs a fresh handshake, and the integration smoke test is gone. Verifying that the method really sends a `session-close` RPC belongs in a unit test over a mocked `HttpMessageHandler`.
+
+The library exposes two independent members here. `Client.ResetSessionId()` is purely client-side: it drops the cached CSRF token, sends no RPC and does not touch the daemon, which is useful to force a new handshake after a credential change. `Client.CloseSessionAsync()` sends the `session-close` RPC and then calls `ResetSessionId()` internally so the client never reuses an invalidated token.
+
+### HTTP resilience lives in the library
+
+These tests used to flake with `HttpIOException: The response ended prematurely. (ResponseEnded)` — each one passed alone but the batch failed, because `HttpClient` reused keep-alive connections Transmission had already closed. The current defences are all in the library rather than the tests:
+
+1. `Client.cs` builds the default `HttpClient` with `SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.Zero }`, so every request opens a fresh TCP connection.
+1. `Client.Async.cs` sets `Headers.ConnectionClose = true` on every `HttpRequestMessage`.
+1. `Client.Async.cs` retries in `SendRequestAsync` on both `HttpRequestException` and `IOException` — `HttpIOException` derives from `IOException` and can escape straight out of `ReadAsStringAsync`. `maxRetries = 5` with `250 * 2^retry` ms backoff is roughly 7.5 s in total, enough to ride out a briefly unresponsive daemon.
+
+> [!WARNING]
+> If you add integration tests that trigger heavy daemon operations, leave these settings alone — the retries already cover it, and reintroducing connection pooling brings the flakiness straight back.
+
+[testcontainers]: https://dotnet.testcontainers.org/
+[tunit]: https://tunit.dev/
