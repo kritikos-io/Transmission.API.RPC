@@ -37,18 +37,58 @@ Up to date with Transmission RPC specification as of Transmission 4.1.0 (rpc-ver
 | group-get            |   | x |
 
 
+Requirements
+-------------
+
+- .NET 10 or later.
+
 How to use
 -------------
 
 Install Nuget Package: `PM> Install-Package Transmission.API.RPC`
 
 ```C#
+using Transmission.API.RPC;
+using Transmission.API.RPC.Arguments;
 using Transmission.API.RPC.Entity;
 
 // URL might look like "schema://host:port/transmission/rpc" for example "https://website.com:9091/transmission/rpc"
 var client = new Client("URL", "PARAM_SESSION_ID", "PARAM_LOGIN", "PARAM_PASS");
 
-var sessionInfo = client.GetSessionInformation();
-var allTorrents = client.TorrentGet(TorrentFields.ALL_FIELDS);
+var sessionInfo = await client.GetSessionInformationAsync();
+var allTorrents = await client.TorrentGetAsync(TorrentFields.ALL_FIELDS);
 //<...>
 ```
+
+To reuse a pooled/configured `HttpClient` (recommended when the client is registered in DI),
+use the overload that accepts one:
+
+```C#
+var client = new Client("URL", httpClient, "PARAM_SESSION_ID", "PARAM_LOGIN", "PARAM_PASS");
+```
+
+Breaking changes in 5.0.0
+-------------
+
+- **The synchronous API is gone.** Every RPC call is now asynchronous and suffixed with
+  `Async` (`client.TorrentGet(...)` → `await client.TorrentGetAsync(...)`), and
+  `ITransmissionClientAsync` has been merged into `ITransmissionClient`.
+- **Target framework moved from `net8.0` to `net10.0`.**
+- **`Newtonsoft.Json` has been replaced by `System.Text.Json`;** the package no longer has
+  any dependencies. Custom `JsonConverter`s written against the old serializer must be ported.
+- `TorrentSettings.FilesWanted`, `FilesUnwanted`, `PriorityHigh`, `PriorityLow` and
+  `PriorityNormal` are now `int[]` instead of `string[]`, matching the RPC spec — file
+  selection and per-file priorities were silently ignored by the daemon before.
+
+Running the tests
+-------------
+
+The test suite consists of integration tests that exercise a real Transmission daemon.
+[Testcontainers](https://dotnet.testcontainers.org/) starts and disposes a
+`linuxserver/transmission` container automatically, so the only prerequisite is a
+running Docker engine:
+
+```powershell
+dotnet test
+```
+
