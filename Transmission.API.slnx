@@ -18,6 +18,7 @@
     <File Path="nuget.config" />
     <File Path="stylecop.json" />
     <File Path="testconfig.json" />
+    <File Path="xunit.runner.json" />
   </Folder>
   <Folder Name="/samples/">
     <File Path="samples\Directory.Build.props" />
