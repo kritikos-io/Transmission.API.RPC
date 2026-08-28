@@ -1,4 +1,4 @@
-MIT License
+# MIT License
 
 Copyright (c) 2019-2026 Beatlegger and Transmission.API.RPC contributors
 

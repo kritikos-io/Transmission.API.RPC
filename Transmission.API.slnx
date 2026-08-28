@@ -1,7 +1,7 @@
 <Solution>
   <Folder Name="/Assets/">
     <File Path="icon.png" />
-    <File Path="LICENSE" />
+    <File Path="LICENSE.md" />
     <File Path="README.md" />
   </Folder>
   <Folder Name="/Configuration/">

@@ -1,7 +1,6 @@
 Transmission-RPC-API
 ===========================
 
-![Publish NuGet](https://github.com/kritikos-io/Transmission.API.RPC/actions/workflows/dotnetcore.yml/badge.svg)
 ![Nuget](https://img.shields.io/nuget/v/Kritikos.Transmission.API.RPC)
 
 [Official Transmission RPC specs](https://github.com/transmission/transmission/blob/main/docs/rpc-spec.md)
