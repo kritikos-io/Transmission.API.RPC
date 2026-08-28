@@ -48,9 +48,9 @@ How to use
 Install Nuget Package: `PM> Install-Package Kritikos.Transmission.API.RPC`
 
 ```C#
-using Transmission.API.RPC;
-using Transmission.API.RPC.Entity;
-using Transmission.API.RPC.Arguments;
+using Kritikos.Transmission.API.RPC;
+using Kritikos.Transmission.API.RPC.Entity;
+using Kritikos.Transmission.API.RPC.Arguments;
 
 // URL might look like "schema://host:port/transmission/rpc"
 // for example "https://website.com:9091/transmission/rpc"
