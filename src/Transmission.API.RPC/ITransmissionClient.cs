@@ -84,6 +84,7 @@ public interface ITransmissionClient
   /// <summary>
   /// Add torrent (API: torrent-add).
   /// </summary>
+  /// <param name="torrent">The torrent to add, identified by either a metainfo blob or a filename/magnet link.</param>
   /// <returns>Torrent info (ID, Name and HashString).</returns>
   Task<NewTorrentInfo?> TorrentAddAsync(NewTorrent torrent);
 
@@ -105,14 +106,14 @@ public interface ITransmissionClient
   /// <summary>
   /// Move torrents to bottom in queue  (API: queue-move-bottom).
   /// </summary>
-  /// <param name="ids"></param>
+  /// <param name="ids">Torrents id.</param>
   /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   Task TorrentQueueMoveBottomAsync(long[] ids);
 
   /// <summary>
   /// Move down torrents in queue (API: queue-move-down).
   /// </summary>
-  /// <param name="ids"></param>
+  /// <param name="ids">Torrents id.</param>
   /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   Task TorrentQueueMoveDownAsync(long[] ids);
 
@@ -126,7 +127,7 @@ public interface ITransmissionClient
   /// <summary>
   /// Move up torrents in queue (API: queue-move-up).
   /// </summary>
-  /// <param name="ids"></param>
+  /// <param name="ids">Torrents id.</param>
   /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   Task TorrentQueueMoveUpAsync(long[] ids);
 

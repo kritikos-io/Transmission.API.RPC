@@ -13,12 +13,15 @@ public class IntOrArrayConverter : JsonConverter<long[]>
   /// <summary>
   /// Read long[] or a single long (not array) from json.
   /// </summary>
-  /// <returns></returns>
+  /// <param name="reader">The reader positioned on the value to convert.</param>
+  /// <param name="typeToConvert">The type being converted.</param>
+  /// <param name="options">The serializer options in effect.</param>
+  /// <returns>The values read, always as an array.</returns>
   public override long[]? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
   {
     if (reader.TokenType == JsonTokenType.Number)
     {
-      return new long[] { reader.GetInt64() };
+      return [reader.GetInt64()];
     }
 
     if (reader.TokenType == JsonTokenType.StartArray)
@@ -29,7 +32,7 @@ public class IntOrArrayConverter : JsonConverter<long[]>
         values.Add(reader.GetInt64());
       }
 
-      return values.ToArray();
+      return [.. values];
     }
 
     throw new JsonException("Unexpected token type");
@@ -38,6 +41,9 @@ public class IntOrArrayConverter : JsonConverter<long[]>
   /// <summary>
   /// Write long[] to json.
   /// </summary>
+  /// <param name="writer">The writer to emit the value to.</param>
+  /// <param name="value">The values to write; a single-element array is written as a bare number.</param>
+  /// <param name="options">The serializer options in effect.</param>
   public override void Write(Utf8JsonWriter writer, long[]? value, JsonSerializerOptions options)
   {
     if (value == null)

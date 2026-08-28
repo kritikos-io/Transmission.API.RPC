@@ -5,10 +5,6 @@ namespace Kritikos.Transmission.API.RPC.Arguments;
 /// </summary>
 public sealed class SessionFields
 {
-  private SessionFields()
-  {
-  }
-
   /// <summary>
   /// alt-speed-down.
   /// </summary>
@@ -289,6 +285,10 @@ public sealed class SessionFields
   /// </summary>
   public const string VERSION = "version";
 
+  private SessionFields()
+  {
+  }
+
   /// <summary>
   /// Gets all fields.
   /// </summary>
@@ -296,8 +296,8 @@ public sealed class SessionFields
   {
     get
     {
-      return new string[]
-      {
+      return
+      [
         ALTSPEEDDOWN,
         ALTSPEEDENABLED,
         ALTSPEEDTIMEBEGIN,
@@ -355,7 +355,7 @@ public sealed class SessionFields
         RPCVERSIONMINIMUM,
         RPCVERSIONSEMVER,
         VERSION,
-      };
+      ];
     }
   }
 }

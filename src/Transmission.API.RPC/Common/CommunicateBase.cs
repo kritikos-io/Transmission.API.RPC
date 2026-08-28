@@ -10,11 +10,6 @@ using Kritikos.Transmission.API.RPC.Entity;
 /// </summary>
 public abstract class CommunicateBase
 {
-  private static readonly JsonSerializerOptions IndentedOptions = new()
-  {
-    WriteIndented = true,
-  };
-
   /// <summary>
   /// Options used to deserialize entities out of <see cref="Arguments"/>.
   /// Transmission encodes some boolean fields as 0/1 numbers instead of
@@ -23,6 +18,11 @@ public abstract class CommunicateBase
   public static readonly JsonSerializerOptions EntityOptions = new()
   {
     Converters = { new LenientBoolConverter() },
+  };
+
+  private static readonly JsonSerializerOptions IndentedOptions = new()
+  {
+    WriteIndented = true,
   };
 
   /// <summary>
@@ -40,7 +40,7 @@ public abstract class CommunicateBase
   /// <summary>
   /// Convert to JSON string.
   /// </summary>
-  /// <returns></returns>
+  /// <returns>The indented JSON representation of this instance.</returns>
   public virtual string ToJson()
   {
     return JsonSerializer.Serialize(this, GetType(), IndentedOptions);
@@ -49,7 +49,8 @@ public abstract class CommunicateBase
   /// <summary>
   /// Deserialize <see cref="Arguments"/> to a class.
   /// </summary>
-  /// <returns></returns>
+  /// <typeparam name="T">The type <see cref="Arguments"/> is deserialized into.</typeparam>
+  /// <returns>The deserialized instance, or <see langword="null"/> when <see cref="Arguments"/> is empty.</returns>
   public T? Deserialize<T>()
   {
     var argumentsString = JsonSerializer.Serialize(Arguments);

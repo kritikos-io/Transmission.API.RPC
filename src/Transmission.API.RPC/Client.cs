@@ -3,6 +3,7 @@ namespace Kritikos.Transmission.API.RPC;
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
 
 using Kritikos.Transmission.API.RPC.Arguments;
 using Kritikos.Transmission.API.RPC.Common;
@@ -13,17 +14,6 @@ using Kritikos.Transmission.API.RPC.Entity;
 /// </summary>
 public class Client : ITransmissionClient
 {
-  private static readonly JsonSerializerOptions JsonOptions = new()
-  {
-    PropertyNameCaseInsensitive = true,
-  };
-
-  private readonly HttpClient httpClient;
-  private readonly string? authorization;
-  private readonly bool needAuthorization;
-  private readonly object sessionLock = new();
-  private readonly object tagLock = new();
-
   /// <summary>
   /// Maximum number of times a request is retried after a 409 (stale session ID).
   /// </summary>
@@ -34,20 +24,16 @@ public class Client : ITransmissionClient
   /// </summary>
   private const int MaxTransientRetries = 5;
 
-  /// <summary>
-  /// Gets url to service.
-  /// </summary>
-  public string Url { get; }
+  private static readonly JsonSerializerOptions JsonOptions = new()
+  {
+    PropertyNameCaseInsensitive = true,
+  };
 
-  /// <summary>
-  /// Gets session ID.
-  /// </summary>
-  public string? SessionID { get; private set; }
-
-  /// <summary>
-  /// Gets current Tag.
-  /// </summary>
-  public long CurrentTag { get; private set; }
+  private readonly HttpClient httpClient;
+  private readonly string? authorization;
+  private readonly bool needAuthorization;
+  private readonly Lock sessionLock = new();
+  private readonly Lock tagLock = new();
 
   /// <summary>
   /// Initializes a new instance of the <see cref="Client"/> class.
@@ -102,6 +88,21 @@ public class Client : ITransmissionClient
       this.needAuthorization = true;
     }
   }
+
+  /// <summary>
+  /// Gets url to service.
+  /// </summary>
+  public string Url { get; }
+
+  /// <summary>
+  /// Gets session ID.
+  /// </summary>
+  public string? SessionID { get; private set; }
+
+  /// <summary>
+  /// Gets current Tag.
+  /// </summary>
+  public long CurrentTag { get; private set; }
 
   /// <summary>
   /// Sends the <c>session-close</c> RPC (API spec §4.5).
@@ -184,6 +185,7 @@ public class Client : ITransmissionClient
   /// <summary>
   /// Add torrent (API: torrent-add).
   /// </summary>
+  /// <param name="torrent">The torrent to add, identified by either a metainfo blob or a filename/magnet link.</param>
   /// <returns>Torrent info (ID, Name and HashString).</returns>
   public async Task<NewTorrentInfo?> TorrentAddAsync(NewTorrent torrent)
   {
@@ -408,7 +410,7 @@ public class Client : ITransmissionClient
   /// <summary>
   /// Move up torrents in queue (API: queue-move-up).
   /// </summary>
-  /// <param name="ids"></param>
+  /// <param name="ids">Torrents id.</param>
   /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task TorrentQueueMoveUpAsync(long[] ids)
   {
@@ -419,7 +421,7 @@ public class Client : ITransmissionClient
   /// <summary>
   /// Move down torrents in queue (API: queue-move-down).
   /// </summary>
-  /// <param name="ids"></param>
+  /// <param name="ids">Torrents id.</param>
   /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task TorrentQueueMoveDownAsync(long[] ids)
   {
@@ -430,7 +432,7 @@ public class Client : ITransmissionClient
   /// <summary>
   /// Move torrents to bottom in queue  (API: queue-move-bottom).
   /// </summary>
-  /// <param name="ids"></param>
+  /// <param name="ids">Torrents id.</param>
   /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task TorrentQueueMoveBottomAsync(long[] ids)
   {

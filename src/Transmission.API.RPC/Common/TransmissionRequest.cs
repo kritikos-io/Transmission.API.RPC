@@ -8,12 +8,6 @@ using System.Text.Json.Serialization;
 public class TransmissionRequest : CommunicateBase
 {
   /// <summary>
-  /// Gets or sets name of the method to invoke.
-  /// </summary>
-  [JsonPropertyName("method")]
-  public string Method { get; set; }
-
-  /// <summary>
   /// Initializes a new instance of the <see cref="TransmissionRequest"/> class.
   /// Initialize request.
   /// </summary>
@@ -46,4 +40,10 @@ public class TransmissionRequest : CommunicateBase
     this.Method = method;
     this.Arguments = arguments;
   }
+
+  /// <summary>
+  /// Gets or sets name of the method to invoke.
+  /// </summary>
+  [JsonPropertyName("method")]
+  public string Method { get; set; }
 }

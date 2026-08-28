@@ -5,10 +5,6 @@ namespace Kritikos.Transmission.API.RPC.Entity;
 /// </summary>
 public sealed class TorrentFields
 {
-  private TorrentFields()
-  {
-  }
-
   /// <summary>
   /// activityDate.
   /// </summary>
@@ -394,6 +390,10 @@ public sealed class TorrentFields
   /// </summary>
   public const string WEBSEEDSSENDINGTOUS = "webseedsSendingToUs";
 
+  private TorrentFields()
+  {
+  }
+
   /// <summary>
   /// Gets all fields.
   /// </summary>
@@ -401,8 +401,8 @@ public sealed class TorrentFields
   {
     get
     {
-      return new string[]
-      {
+      return
+      [
         ACTIVITYDATE,
         ADDEDDATE,
         AVAILABILITY,
@@ -480,7 +480,7 @@ public sealed class TorrentFields
         WANTED,
         WEBSEEDS,
         WEBSEEDSSENDINGTOUS,
-      };
+      ];
     }
   }
 }
