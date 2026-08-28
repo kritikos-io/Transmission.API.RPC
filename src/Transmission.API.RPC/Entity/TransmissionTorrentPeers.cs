@@ -14,6 +14,24 @@ public class TransmissionTorrentPeers
   public string? Address { get; set; }
 
   /// <summary>
+  /// Gets or sets the number of bytes downloaded from this peer.
+  /// </summary>
+  [JsonPropertyName("bytesToClient")]
+  public long? BytesToClient { get; set; }
+
+  /// <summary>
+  /// Gets or sets the number of bytes uploaded to this peer.
+  /// </summary>
+  [JsonPropertyName("bytesToPeer")]
+  public long? BytesToPeer { get; set; }
+
+  /// <summary>
+  /// Gets or sets the peer's BitTorrent peer id.
+  /// </summary>
+  [JsonPropertyName("peerId")]
+  public string? PeerId { get; set; }
+
+  /// <summary>
   /// Gets or sets client name.
   /// </summary>
   [JsonPropertyName("clientName")]

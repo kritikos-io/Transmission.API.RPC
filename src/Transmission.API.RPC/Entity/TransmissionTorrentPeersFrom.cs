@@ -20,6 +20,12 @@ public class TransmissionTorrentPeersFrom
   public long? FromDht { get; set; }
 
   /// <summary>
+  /// Gets or sets peers found through NAT holepunching, available from Transmission 4.2.0.
+  /// </summary>
+  [JsonPropertyName("fromHolepunch")]
+  public long? FromHolepunch { get; set; }
+
+  /// <summary>
   /// Gets or sets from incoming.
   /// </summary>
   [JsonPropertyName("fromIncoming")]

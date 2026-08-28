@@ -322,6 +322,11 @@ public sealed class TorrentFields
   public const string SEQUENTIALDOWNLOAD = "sequential_download";
 
   /// <summary>
+  /// sequential_download_from_piece (legacy sequentialDownloadFromPiece).
+  /// </summary>
+  public const string SEQUENTIALDOWNLOADFROMPIECE = "sequential_download_from_piece";
+
+  /// <summary>
   /// size_when_done (legacy sizeWhenDone).
   /// </summary>
   public const string SIZEWHENDONE = "size_when_done";
@@ -476,6 +481,7 @@ public sealed class TorrentFields
         SEEDRATIOLIMIT,
         SEEDRATIOMODE,
         SEQUENTIALDOWNLOAD,
+        SEQUENTIALDOWNLOADFROMPIECE,
         SIZEWHENDONE,
         STARTDATE,
         STATUS,

@@ -143,6 +143,16 @@ public class TorrentSettings : ArgumentsBase
   }
 
   /// <summary>
+  /// Gets or sets the piece to start sequential download from, available from
+  /// Transmission 4.1.0. Only honoured while <see cref="SequentialDownload"/> is set.
+  /// </summary>
+  public long SequentialDownloadFromPiece
+  {
+    get { return GetValue<long>("sequentialDownloadFromPiece"); }
+    set { this["sequentialDownloadFromPiece"] = value; }
+  }
+
+  /// <summary>
   /// Gets or sets maximum upload speed (KBps).
   /// </summary>
   public long UploadLimit

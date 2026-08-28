@@ -26,6 +26,12 @@ public class TransmissionTorrentTrackerStats
   public long? DownloadCount { get; set; }
 
   /// <summary>
+  /// Gets or sets the number of peers currently downloading, available from Transmission 4.1.0.
+  /// </summary>
+  [JsonPropertyName("downloaderCount")]
+  public long? DownloaderCount { get; set; }
+
+  /// <summary>
   /// Gets or sets has announced.
   /// </summary>
   [JsonPropertyName("hasAnnounced")]

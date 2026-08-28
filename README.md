@@ -6,7 +6,7 @@ Transmission-RPC-API
 [Official Transmission RPC specs](https://github.com/transmission/transmission/blob/main/docs/rpc-spec.md)
 
 C# async client library for the Transmission BitTorrent RPC API. Targets .NET 10.0.
-Up to date with Transmission RPC specification as of Transmission 4.1.0 (rpc-version-semver 5.4.0, rpc-version: 18)
+Up to date with Transmission RPC specification as of Transmission 4.2.0 (rpc-version-semver 6.1.0)
 
 | Command              | Not Implemented | Implemented|
 | -------------------- |:-:|:-:|
@@ -129,6 +129,8 @@ Breaking changes in 5.0.0
   and corrupted an unrelated argument.
 - `TorrentInfo.Webseeds` and the `utp-enabled` session settings are `[Obsolete]`, superseded
   by `TorrentInfo.WebseedsEx` (Transmission 4.2.0) and `PreferredTransports` (4.1.0).
+  `SessionInfo.TcpEnabled` is `[Obsolete]` for the same reason, and exists on `SessionInfo`
+  only — `session-set` rejects it.
 - **The synchronous API is gone.** Every RPC call is now asynchronous and suffixed with
   `Async` (`client.TorrentGet(...)` → `await client.TorrentGetAsync(...)`), and
   `ITransmissionClientAsync` has been merged into `ITransmissionClient`.

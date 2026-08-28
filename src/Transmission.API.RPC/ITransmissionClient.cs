@@ -84,8 +84,13 @@ public interface ITransmissionClient
   /// <summary>
   /// See if your incoming peer port is accessible from the outside world (API: port-test).
   /// </summary>
+  /// <param name="ipProtocol">
+  /// Optional protocol to test, available from Transmission 4.1.0. Passing
+  /// <see cref="PortTestProtocol.Unknown"/> or <see langword="null"/> leaves the choice to the
+  /// daemon, preserving the pre-4.1.0 behaviour.
+  /// </param>
   /// <returns>A Tuple with a boolean of whether the port test succeeded, and a PortTestProtocol enum of which protocol was used for the test.</returns>
-  Task<Tuple<bool?, PortTestProtocol>> PortTestAsync();
+  Task<Tuple<bool?, PortTestProtocol>> PortTestAsync(PortTestProtocol? ipProtocol = null);
 
   /// <summary>
   /// Set information to current session (API: session-set).

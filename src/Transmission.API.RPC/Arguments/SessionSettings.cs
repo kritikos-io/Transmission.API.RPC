@@ -71,6 +71,16 @@ public class SessionSettings : ArgumentsBase
   }
 
   /// <summary>
+  /// Gets or sets a value indicating whether basic brute-force protection is enabled
+  /// for the RPC server.
+  /// </summary>
+  public bool AntiBruteForceEnabled
+  {
+    get { return GetValue<bool>("anti-brute-force-enabled"); }
+    set { this["anti-brute-force-enabled"] = value; }
+  }
+
+  /// <summary>
   /// Gets or sets location of the blocklist to use for "blocklist-update".
   /// </summary>
   public string BlocklistUrl
@@ -275,6 +285,26 @@ public class SessionSettings : ArgumentsBase
   {
     get { return GetValue<bool>("rename-partial-files"); }
     set { this["rename-partial-files"] = value; }
+  }
+
+  /// <summary>
+  /// Gets or sets the number of outstanding block requests a peer may queue in the
+  /// client, available from Transmission 4.1.0.
+  /// </summary>
+  public long Reqq
+  {
+    get { return GetValue<long>("reqq"); }
+    set { this["reqq"] = value; }
+  }
+
+  /// <summary>
+  /// Gets or sets a value indicating whether added torrents default to sequential
+  /// download, available from Transmission 4.1.0.
+  /// </summary>
+  public bool SequentialDownload
+  {
+    get { return GetValue<bool>("sequential-download"); }
+    set { this["sequential-download"] = value; }
   }
 
   /// <summary>

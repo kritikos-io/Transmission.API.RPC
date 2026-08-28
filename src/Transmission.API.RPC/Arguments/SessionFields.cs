@@ -47,6 +47,11 @@ public sealed class SessionFields
   public const string ALTSPEEDUP = "alt_speed_up";
 
   /// <summary>
+  /// anti_brute_force_enabled (legacy anti-brute-force-enabled).
+  /// </summary>
+  public const string ANTIBRUTEFORCEENABLED = "anti_brute_force_enabled";
+
+  /// <summary>
   /// blocklist_url (legacy blocklist-url).
   /// </summary>
   public const string BLOCKLISTURL = "blocklist_url";
@@ -175,6 +180,21 @@ public sealed class SessionFields
   /// rename_partial_files (legacy rename-partial-files).
   /// </summary>
   public const string RENAMEPARTIALFILES = "rename_partial_files";
+
+  /// <summary>
+  /// reqq (legacy reqq).
+  /// </summary>
+  public const string REQQ = "reqq";
+
+  /// <summary>
+  /// sequential_download (legacy sequential-download).
+  /// </summary>
+  public const string SEQUENTIALDOWNLOAD = "sequential_download";
+
+  /// <summary>
+  /// tcp_enabled (legacy tcp-enabled). Read-only: rejected by session-set.
+  /// </summary>
+  public const string TCPENABLED = "tcp_enabled";
 
   /// <summary>
   /// session_id (legacy session-id).
@@ -316,6 +336,7 @@ public sealed class SessionFields
         ALTSPEEDTIMEEND,
         ALTSPEEDTIMEDAY,
         ALTSPEEDUP,
+        ANTIBRUTEFORCEENABLED,
         BLOCKLISTURL,
         BLOCKLISTENABLED,
         BLOCKLISTSIZE,
@@ -343,6 +364,9 @@ public sealed class SessionFields
         QUEUESTALLEDENABLED,
         QUEUESTALLEDMINUTES,
         RENAMEPARTIALFILES,
+        REQQ,
+        SEQUENTIALDOWNLOAD,
+        TCPENABLED,
         SESSIONID,
         SCRIPTTORRENTADDEDFILENAME,
         SCRIPTTORRENTADDEDENABLED,

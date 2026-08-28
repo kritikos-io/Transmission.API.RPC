@@ -381,6 +381,13 @@ public class TorrentInfo
   public bool? SequentialDownload { get; set; }
 
   /// <summary>
+  /// Gets or sets the piece sequential download starts from, available from
+  /// Transmission 4.1.0. Only meaningful while <see cref="SequentialDownload"/> is set.
+  /// </summary>
+  [JsonPropertyName("sequentialDownloadFromPiece")]
+  public long? SequentialDownloadFromPiece { get; set; }
+
+  /// <summary>
   /// Gets or sets size when done.
   /// </summary>
   [JsonPropertyName("sizeWhenDone")]

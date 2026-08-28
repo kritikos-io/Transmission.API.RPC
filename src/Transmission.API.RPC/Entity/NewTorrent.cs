@@ -123,4 +123,24 @@ public class NewTorrent : ArgumentsBase
     get { return GetValue<long[]>("priority-normal"); }
     set { this["priority-normal"] = value; }
   }
+
+  /// <summary>
+  /// Gets or sets a value indicating whether pieces are downloaded sequentially,
+  /// available from Transmission 4.1.0.
+  /// </summary>
+  public bool SequentialDownload
+  {
+    get { return GetValue<bool>("sequentialDownload"); }
+    set { this["sequentialDownload"] = value; }
+  }
+
+  /// <summary>
+  /// Gets or sets the piece to start sequential download from, available from
+  /// Transmission 4.1.0. Only honoured while <see cref="SequentialDownload"/> is set.
+  /// </summary>
+  public long SequentialDownloadFromPiece
+  {
+    get { return GetValue<long>("sequentialDownloadFromPiece"); }
+    set { this["sequentialDownloadFromPiece"] = value; }
+  }
 }

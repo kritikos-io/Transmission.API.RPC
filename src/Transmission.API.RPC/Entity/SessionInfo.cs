@@ -50,6 +50,13 @@ public class SessionInfo
   public long? AlternativeSpeedUp { get; set; }
 
   /// <summary>
+  /// Gets or sets a value indicating whether basic brute-force protection is enabled
+  /// for the RPC server.
+  /// </summary>
+  [JsonPropertyName("anti-brute-force-enabled")]
+  public bool? AntiBruteForceEnabled { get; set; }
+
+  /// <summary>
   /// Gets or sets location of the blocklist to use for "blocklist-update".
   /// </summary>
   [JsonPropertyName("blocklist-url")]
@@ -200,6 +207,28 @@ public class SessionInfo
   /// </summary>
   [JsonPropertyName("rename-partial-files")]
   public bool? RenamePartialFiles { get; set; }
+
+  /// <summary>
+  /// Gets or sets the number of outstanding block requests a peer may queue in the
+  /// client, available from Transmission 4.1.0.
+  /// </summary>
+  [JsonPropertyName("reqq")]
+  public long? Reqq { get; set; }
+
+  /// <summary>
+  /// Gets or sets a value indicating whether added torrents default to sequential
+  /// download, available from Transmission 4.1.0.
+  /// </summary>
+  [JsonPropertyName("sequential-download")]
+  public bool? SequentialDownload { get; set; }
+
+  /// <summary>
+  /// Gets or sets a value indicating whether TCP is allowed. Read-only: unlike the other
+  /// session properties this one is rejected by session-set.
+  /// </summary>
+  [JsonPropertyName("tcp-enabled")]
+  [Obsolete("Deprecated in Transmission 4.1.0. Use PreferredTransports instead.")]
+  public bool? TcpEnabled { get; set; }
 
   /// <summary>
   /// Gets or sets session ID.
