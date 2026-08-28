@@ -1,4 +1,4 @@
-﻿namespace Kritikos.Transmission.API.RPC.Common;
+namespace Kritikos.Transmission.API.RPC.Common;
 
 using System.Text.Json.Serialization;
 

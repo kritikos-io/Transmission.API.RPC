@@ -1,6 +1,5 @@
 namespace Kritikos.Transmission.API.RPC;
 
-#nullable enable
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -14,7 +13,7 @@ using Kritikos.Transmission.API.RPC.Entity;
 /// </summary>
 public class Client : ITransmissionClient
 {
-  private static readonly JsonSerializerOptions jsonOptions = new()
+  private static readonly JsonSerializerOptions JsonOptions = new()
   {
     PropertyNameCaseInsensitive = true,
   };
@@ -104,7 +103,6 @@ public class Client : ITransmissionClient
     }
   }
 
-
   /// <summary>
   /// Sends the <c>session-close</c> RPC (API spec §4.5).
   /// <para>
@@ -115,7 +113,7 @@ public class Client : ITransmissionClient
   /// token and force a fresh handshake without relying on daemon behavior.
   /// </para>
   /// </summary>
-  /// <returns><placeholder>A <see cref="Task"/> representing the asynchronous operation.</placeholder></returns>
+  /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task CloseSessionAsync()
   {
     var request = new TransmissionRequest("session-close");
@@ -140,7 +138,7 @@ public class Client : ITransmissionClient
   /// Set information to current session (API: session-set).
   /// </summary>
   /// <param name="settings">New session settings.</param>
-  /// <returns><placeholder>A <see cref="Task"/> representing the asynchronous operation.</placeholder></returns>
+  /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task SetSessionSettingsAsync(SessionSettings settings)
   {
     var request = new TransmissionRequest("session-set", settings);
@@ -182,8 +180,6 @@ public class Client : ITransmissionClient
     var response = await SendRequestAsync(request);
     return response?.Deserialize<SessionInfo>();
   }
-
-
 
   /// <summary>
   /// Add torrent (API: torrent-add).
@@ -230,7 +226,7 @@ public class Client : ITransmissionClient
   /// Set torrent params (API: torrent-set).
   /// </summary>
   /// <param name="settings">Torrent settings.</param>
-  /// <returns><placeholder>A <see cref="Task"/> representing the asynchronous operation.</placeholder></returns>
+  /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task TorrentSetAsync(TorrentSettings settings)
   {
     var request = new TransmissionRequest("torrent-set", settings);
@@ -280,7 +276,7 @@ public class Client : ITransmissionClient
   /// </summary>
   /// <param name="ids">Torrents id.</param>
   /// <param name="deleteData">Remove data.</param>
-  /// <returns><placeholder>A <see cref="Task"/> representing the asynchronous operation.</placeholder></returns>
+  /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task TorrentRemoveAsync(long[] ids, bool deleteData = false)
   {
     var arguments = new Dictionary<string, object>
@@ -293,12 +289,11 @@ public class Client : ITransmissionClient
     await SendRequestAsync(request);
   }
 
-
   /// <summary>
   /// Start torrents (API: torrent-start).
   /// </summary>
   /// <param name="ids">A list of torrent id numbers, sha1 hash strings, or both.</param>
-  /// <returns><placeholder>A <see cref="Task"/> representing the asynchronous operation.</placeholder></returns>
+  /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task TorrentStartAsync(object[] ids)
   {
     var request = new TransmissionRequest("torrent-start", new Dictionary<string, object> { { "ids", ids } });
@@ -308,20 +303,18 @@ public class Client : ITransmissionClient
   /// <summary>
   /// Start recently active torrents (API: torrent-start).
   /// </summary>
-  /// <returns><placeholder>A <see cref="Task"/> representing the asynchronous operation.</placeholder></returns>
+  /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task TorrentStartRecentlyActiveAsync()
   {
     var request = new TransmissionRequest("torrent-start", new Dictionary<string, object> { { "ids", "recently-active" } });
     await SendRequestAsync(request);
   }
 
-
-
   /// <summary>
   /// Start now torrents (API: torrent-start-now).
   /// </summary>
   /// <param name="ids">A list of torrent id numbers, sha1 hash strings, or both.</param>
-  /// <returns><placeholder>A <see cref="Task"/> representing the asynchronous operation.</placeholder></returns>
+  /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task TorrentStartNowAsync(object[] ids)
   {
     var request = new TransmissionRequest("torrent-start-now", new Dictionary<string, object> { { "ids", ids } });
@@ -331,20 +324,18 @@ public class Client : ITransmissionClient
   /// <summary>
   /// Start now recently active torrents (API: torrent-start-now).
   /// </summary>
-  /// <returns><placeholder>A <see cref="Task"/> representing the asynchronous operation.</placeholder></returns>
+  /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task TorrentStartNowRecentlyActiveAsync()
   {
     var request = new TransmissionRequest("torrent-start-now", new Dictionary<string, object> { { "ids", "recently-active" } });
     await SendRequestAsync(request);
   }
 
-
-
   /// <summary>
   /// Stop torrents (API: torrent-stop).
   /// </summary>
   /// <param name="ids">A list of torrent id numbers, sha1 hash strings, or both.</param>
-  /// <returns><placeholder>A <see cref="Task"/> representing the asynchronous operation.</placeholder></returns>
+  /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task TorrentStopAsync(object[] ids)
   {
     var request = new TransmissionRequest("torrent-stop", new Dictionary<string, object> { { "ids", ids } });
@@ -354,20 +345,18 @@ public class Client : ITransmissionClient
   /// <summary>
   /// Stop recently active torrents (API: torrent-stop).
   /// </summary>
-  /// <returns><placeholder>A <see cref="Task"/> representing the asynchronous operation.</placeholder></returns>
+  /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task TorrentStopRecentlyActiveAsync()
   {
     var request = new TransmissionRequest("torrent-stop", new Dictionary<string, object> { { "ids", "recently-active" } });
     await SendRequestAsync(request);
   }
 
-
-
   /// <summary>
   /// Verify torrents (API: torrent-verify).
   /// </summary>
   /// <param name="ids">A list of torrent id numbers, sha1 hash strings, or both.</param>
-  /// <returns><placeholder>A <see cref="Task"/> representing the asynchronous operation.</placeholder></returns>
+  /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task TorrentVerifyAsync(object[] ids)
   {
     var request = new TransmissionRequest("torrent-verify", new Dictionary<string, object> { { "ids", ids } });
@@ -377,20 +366,18 @@ public class Client : ITransmissionClient
   /// <summary>
   /// Verify recently active torrents (API: torrent-verify).
   /// </summary>
-  /// <returns><placeholder>A <see cref="Task"/> representing the asynchronous operation.</placeholder></returns>
+  /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task TorrentVerifyRecentlyActiveAsync()
   {
     var request = new TransmissionRequest("torrent-verify", new Dictionary<string, object> { { "ids", "recently-active" } });
     await SendRequestAsync(request);
   }
 
-
-
   /// <summary>
   /// Reannounce torrents (API: torrent-reannounce).
   /// </summary>
   /// <param name="ids">A list of torrent id numbers, sha1 hash strings, or both.</param>
-  /// <returns><placeholder>A <see cref="Task"/> representing the asynchronous operation.</placeholder></returns>
+  /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task TorrentReannounceAsync(object[] ids)
   {
     var request = new TransmissionRequest("torrent-reannounce", new Dictionary<string, object> { { "ids", ids } });
@@ -400,20 +387,18 @@ public class Client : ITransmissionClient
   /// <summary>
   /// Reannounce recently active torrents (API: torrent-reannounce).
   /// </summary>
-  /// <returns><placeholder>A <see cref="Task"/> representing the asynchronous operation.</placeholder></returns>
+  /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task TorrentReannounceRecentlyActiveAsync()
   {
     var request = new TransmissionRequest("torrent-reannounce", new Dictionary<string, object> { { "ids", "recently-active" } });
     await SendRequestAsync(request);
   }
 
-
-
   /// <summary>
   /// Move torrents in queue on top (API: queue-move-top).
   /// </summary>
   /// <param name="ids">Torrents id.</param>
-  /// <returns><placeholder>A <see cref="Task"/> representing the asynchronous operation.</placeholder></returns>
+  /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task TorrentQueueMoveTopAsync(long[] ids)
   {
     var request = new TransmissionRequest("queue-move-top", new Dictionary<string, object> { { "ids", ids } });
@@ -424,7 +409,7 @@ public class Client : ITransmissionClient
   /// Move up torrents in queue (API: queue-move-up).
   /// </summary>
   /// <param name="ids"></param>
-  /// <returns><placeholder>A <see cref="Task"/> representing the asynchronous operation.</placeholder></returns>
+  /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task TorrentQueueMoveUpAsync(long[] ids)
   {
     var request = new TransmissionRequest("queue-move-up", new Dictionary<string, object> { { "ids", ids } });
@@ -435,7 +420,7 @@ public class Client : ITransmissionClient
   /// Move down torrents in queue (API: queue-move-down).
   /// </summary>
   /// <param name="ids"></param>
-  /// <returns><placeholder>A <see cref="Task"/> representing the asynchronous operation.</placeholder></returns>
+  /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task TorrentQueueMoveDownAsync(long[] ids)
   {
     var request = new TransmissionRequest("queue-move-down", new Dictionary<string, object> { { "ids", ids } });
@@ -446,13 +431,12 @@ public class Client : ITransmissionClient
   /// Move torrents to bottom in queue  (API: queue-move-bottom).
   /// </summary>
   /// <param name="ids"></param>
-  /// <returns><placeholder>A <see cref="Task"/> representing the asynchronous operation.</placeholder></returns>
+  /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task TorrentQueueMoveBottomAsync(long[] ids)
   {
     var request = new TransmissionRequest("queue-move-bottom", new Dictionary<string, object> { { "ids", ids } });
     await SendRequestAsync(request);
   }
-
 
   /// <summary>
   /// Set new location for torrents files (API: torrent-set-location).
@@ -460,7 +444,7 @@ public class Client : ITransmissionClient
   /// <param name="ids">Torrent ids.</param>
   /// <param name="location">The new torrent location.</param>
   /// <param name="move">Move from previous location.</param>
-  /// <returns><placeholder>A <see cref="Task"/> representing the asynchronous operation.</placeholder></returns>
+  /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task TorrentSetLocationAsync(long[] ids, string location, bool move)
   {
     var arguments = new Dictionary<string, object>
@@ -480,7 +464,7 @@ public class Client : ITransmissionClient
   /// <param name="id">The torrent whose path will be renamed.</param>
   /// <param name="path">The path to the file or folder that will be renamed.</param>
   /// <param name="name">The file or folder's new name.</param>
-  /// <returns><placeholder>A <see cref="Task"/> representing the asynchronous operation.</placeholder></returns>
+  /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task<RenameTorrentInfo?> TorrentRenamePathAsync(long id, string path, string name)
   {
     var arguments = new Dictionary<string, object>
@@ -495,12 +479,10 @@ public class Client : ITransmissionClient
     return response?.Deserialize<RenameTorrentInfo>();
   }
 
-
-
   /// <summary>
   /// Get bandwidth groups (API: group-get).
   /// </summary>
-  /// <returns><placeholder>A <see cref="Task"/> representing the asynchronous operation.</placeholder></returns>
+  /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task<BandwidthGroup[]?> BandwidthGroupGetAsync()
   {
     var request = new TransmissionRequest("group-get");
@@ -512,7 +494,7 @@ public class Client : ITransmissionClient
   /// Get bandwidth groups (API: group-get).
   /// </summary>
   /// <param name="groups">Optional names of groups to get.</param>
-  /// <returns><placeholder>A <see cref="Task"/> representing the asynchronous operation.</placeholder></returns>
+  /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task<BandwidthGroup[]?> BandwidthGroupGetAsync(string[] groups)
   {
     var arguments = new Dictionary<string, object> { { "group", groups } };
@@ -526,14 +508,12 @@ public class Client : ITransmissionClient
   /// Set bandwidth groups (API: group-set).
   /// </summary>
   /// <param name="group">A bandwidth group to set.</param>
-  /// <returns><placeholder>A <see cref="Task"/> representing the asynchronous operation.</placeholder></returns>
+  /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task BandwidthGroupSetAsync(BandwidthGroupSettings group)
   {
     var request = new TransmissionRequest("group-set", group);
     await SendRequestAsync(request);
   }
-
-
 
   /// <summary>
   /// See if your incoming peer port is accessible from the outside world (API: port-test).
@@ -593,7 +573,7 @@ public class Client : ITransmissionClient
   /// Get free space is available in a client-specified folder.
   /// </summary>
   /// <param name="path">The directory to query.</param>
-  /// <returns><placeholder>A <see cref="Task"/> representing the asynchronous operation.</placeholder></returns>
+  /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
   public async Task<FreeSpace?> FreeSpaceAsync(string path)
   {
     var arguments = new Dictionary<string, object> { { "path", path } };
@@ -650,7 +630,7 @@ public class Client : ITransmissionClient
           if (httpResponse.IsSuccessStatusCode)
           {
             var responseString = await httpResponse.Content.ReadAsStringAsync();
-            var result = JsonSerializer.Deserialize<TransmissionResponse>(responseString, jsonOptions);
+            var result = JsonSerializer.Deserialize<TransmissionResponse>(responseString, JsonOptions);
 
             if (result?.Result != "success")
             {

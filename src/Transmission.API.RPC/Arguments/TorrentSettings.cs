@@ -12,7 +12,8 @@ public class TorrentSettings : ArgumentsBase
   /// </summary>
   public long BandwidthPriority
   {
-    get { return GetValue<long>("bandwidthPriority"); } set { this["bandwidthPriority"] = value; }
+    get { return GetValue<long>("bandwidthPriority"); }
+    set { this["bandwidthPriority"] = value; }
   }
 
   /// <summary>
@@ -20,7 +21,8 @@ public class TorrentSettings : ArgumentsBase
   /// </summary>
   public long DownloadLimit
   {
-    get { return GetValue<long>("downloadLimit"); } set { this["downloadLimit"] = value; }
+    get { return GetValue<long>("downloadLimit"); }
+    set { this["downloadLimit"] = value; }
   }
 
   /// <summary>
@@ -28,7 +30,8 @@ public class TorrentSettings : ArgumentsBase
   /// </summary>
   public bool DownloadLimited
   {
-    get { return GetValue<bool>("downloadLimited"); } set { this["downloadLimited"] = value; }
+    get { return GetValue<bool>("downloadLimited"); }
+    set { this["downloadLimited"] = value; }
   }
 
   /// <summary>
@@ -36,7 +39,8 @@ public class TorrentSettings : ArgumentsBase
   /// </summary>
   public string Group
   {
-    get { return GetValue<string>("group"); } set { this["group"] = value; }
+    get { return GetValue<string>("group"); }
+    set { this["group"] = value; }
   }
 
   /// <summary>
@@ -44,7 +48,8 @@ public class TorrentSettings : ArgumentsBase
   /// </summary>
   public bool HonorsSessionLimits
   {
-    get { return GetValue<bool>("honorsSessionLimits"); } set { this["honorsSessionLimits"] = value; }
+    get { return GetValue<bool>("honorsSessionLimits"); }
+    set { this["honorsSessionLimits"] = value; }
   }
 
   /// <summary>
@@ -52,7 +57,8 @@ public class TorrentSettings : ArgumentsBase
   /// </summary>
   public object[] Ids
   {
-    get { return GetValue<object[]>("ids"); } set { this["ids"] = value; }
+    get { return GetValue<object[]>("ids"); }
+    set { this["ids"] = value; }
   }
 
   /// <summary>
@@ -60,7 +66,8 @@ public class TorrentSettings : ArgumentsBase
   /// </summary>
   public string[] Labels
   {
-    get { return GetValue<string[]>("labels"); } set { this["labels"] = value; }
+    get { return GetValue<string[]>("labels"); }
+    set { this["labels"] = value; }
   }
 
   /// <summary>
@@ -68,7 +75,8 @@ public class TorrentSettings : ArgumentsBase
   /// </summary>
   public string Location
   {
-    get { return GetValue<string>("location"); } set { this["location"] = value; }
+    get { return GetValue<string>("location"); }
+    set { this["location"] = value; }
   }
 
   /// <summary>
@@ -76,7 +84,8 @@ public class TorrentSettings : ArgumentsBase
   /// </summary>
   public long PeerLimit
   {
-    get { return GetValue<long>("peer-limit"); } set { this["peer-limit"] = value; }
+    get { return GetValue<long>("peer-limit"); }
+    set { this["peer-limit"] = value; }
   }
 
   /// <summary>
@@ -84,7 +93,8 @@ public class TorrentSettings : ArgumentsBase
   /// </summary>
   public long QueuePosition
   {
-    get { return GetValue<long>("queuePosition"); } set { this["queuePosition"] = value; }
+    get { return GetValue<long>("queuePosition"); }
+    set { this["queuePosition"] = value; }
   }
 
   /// <summary>
@@ -92,7 +102,8 @@ public class TorrentSettings : ArgumentsBase
   /// </summary>
   public long SeedIdleLimit
   {
-    get { return GetValue<long>("seedIdleLimit"); } set { this["seedIdleLimit"] = value; }
+    get { return GetValue<long>("seedIdleLimit"); }
+    set { this["seedIdleLimit"] = value; }
   }
 
   /// <summary>
@@ -100,7 +111,8 @@ public class TorrentSettings : ArgumentsBase
   /// </summary>
   public long SeedIdleMode
   {
-    get { return GetValue<long>("seedIdleMode"); } set { this["seedIdleMode"] = value; }
+    get { return GetValue<long>("seedIdleMode"); }
+    set { this["seedIdleMode"] = value; }
   }
 
   /// <summary>
@@ -108,7 +120,8 @@ public class TorrentSettings : ArgumentsBase
   /// </summary>
   public double SeedRatioLimit
   {
-    get { return GetValue<double>("seedRatioLimit"); } set { this["seedRatioLimit"] = value; }
+    get { return GetValue<double>("seedRatioLimit"); }
+    set { this["seedRatioLimit"] = value; }
   }
 
   /// <summary>
@@ -116,7 +129,8 @@ public class TorrentSettings : ArgumentsBase
   /// </summary>
   public long SeedRatioMode
   {
-    get { return GetValue<long>("seedRatioMode"); } set { this["seedRatioMode"] = value; }
+    get { return GetValue<long>("seedRatioMode"); }
+    set { this["seedRatioMode"] = value; }
   }
 
   /// <summary>
@@ -124,7 +138,8 @@ public class TorrentSettings : ArgumentsBase
   /// </summary>
   public bool SequentialDownload
   {
-    get { return GetValue<bool>("sequentialDownload"); } set { this["sequentialDownload"] = value; }
+    get { return GetValue<bool>("sequentialDownload"); }
+    set { this["sequentialDownload"] = value; }
   }
 
   /// <summary>
@@ -132,7 +147,8 @@ public class TorrentSettings : ArgumentsBase
   /// </summary>
   public long UploadLimit
   {
-    get { return GetValue<long>("uploadLimit"); } set { this["uploadLimit"] = value; }
+    get { return GetValue<long>("uploadLimit"); }
+    set { this["uploadLimit"] = value; }
   }
 
   /// <summary>
@@ -140,7 +156,8 @@ public class TorrentSettings : ArgumentsBase
   /// </summary>
   public bool UploadLimited
   {
-    get { return GetValue<bool>("uploadLimited"); } set { this["uploadLimited"] = value; }
+    get { return GetValue<bool>("uploadLimited"); }
+    set { this["uploadLimited"] = value; }
   }
 
   /// <summary>
@@ -149,7 +166,8 @@ public class TorrentSettings : ArgumentsBase
   [Obsolete("TrackerAdd is obsolete since Transmission 4.0.0, use TrackerList instead.")]
   public string[] TrackerAdd
   {
-    get { return GetValue<string[]>("trackerAdd"); } set { this["trackerAdd"] = value; }
+    get { return GetValue<string[]>("trackerAdd"); }
+    set { this["trackerAdd"] = value; }
   }
 
   /// <summary>
@@ -158,7 +176,8 @@ public class TorrentSettings : ArgumentsBase
   [Obsolete("TrackerRemove is obsolete since Transmission 4.0.0, use TrackerList instead.")]
   public long[] TrackerRemove
   {
-    get { return GetValue<long[]>("trackerRemove"); } set { this["trackerRemove"] = value; }
+    get { return GetValue<long[]>("trackerRemove"); }
+    set { this["trackerRemove"] = value; }
   }
 
   /// <summary>
@@ -167,7 +186,8 @@ public class TorrentSettings : ArgumentsBase
   [Obsolete("TrackerReplace is obsolete since Transmission 4.0.0, use TrackerList instead.")]
   public KeyValuePair<int, string>[] TrackerReplace
   {
-    get { return GetValue<KeyValuePair<int, string>[]>("trackerReplace"); } set { this["trackerReplace"] = value; }
+    get { return GetValue<KeyValuePair<int, string>[]>("trackerReplace"); }
+    set { this["trackerReplace"] = value; }
   }
 
   /// <summary>
@@ -175,7 +195,8 @@ public class TorrentSettings : ArgumentsBase
   /// </summary>
   public string[] TrackerList
   {
-    get { return GetValue<string[]>("trackerList"); } set { this["trackerList"] = value; }
+    get { return GetValue<string[]>("trackerList"); }
+    set { this["trackerList"] = value; }
   }
 
   /// <summary>
@@ -183,7 +204,8 @@ public class TorrentSettings : ArgumentsBase
   /// </summary>
   public int[] FilesWanted
   {
-    get { return GetValue<int[]>("files-wanted"); } set { this["files-wanted"] = value; }
+    get { return GetValue<int[]>("files-wanted"); }
+    set { this["files-wanted"] = value; }
   }
 
   /// <summary>
@@ -191,7 +213,8 @@ public class TorrentSettings : ArgumentsBase
   /// </summary>
   public int[] FilesUnwanted
   {
-    get { return GetValue<int[]>("files-unwanted"); } set { this["files-unwanted"] = value; }
+    get { return GetValue<int[]>("files-unwanted"); }
+    set { this["files-unwanted"] = value; }
   }
 
   /// <summary>
@@ -199,7 +222,8 @@ public class TorrentSettings : ArgumentsBase
   /// </summary>
   public int[] PriorityHigh
   {
-    get { return GetValue<int[]>("priority-high"); } set { this["priority-high"] = value; }
+    get { return GetValue<int[]>("priority-high"); }
+    set { this["priority-high"] = value; }
   }
 
   /// <summary>
@@ -207,7 +231,8 @@ public class TorrentSettings : ArgumentsBase
   /// </summary>
   public int[] PriorityLow
   {
-    get { return GetValue<int[]>("priority-low"); } set { this["priority-low"] = value; }
+    get { return GetValue<int[]>("priority-low"); }
+    set { this["priority-low"] = value; }
   }
 
   /// <summary>
@@ -215,6 +240,7 @@ public class TorrentSettings : ArgumentsBase
   /// </summary>
   public int[] PriorityNormal
   {
-    get { return GetValue<int[]>("priority-normal"); } set { this["priority-normal"] = value; }
+    get { return GetValue<int[]>("priority-normal"); }
+    set { this["priority-normal"] = value; }
   }
 }

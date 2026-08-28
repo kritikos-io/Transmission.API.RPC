@@ -12,7 +12,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public long AlternativeSpeedDown
   {
-    get { return GetValue<long>("alt-speed-down"); } set { this["alt-speed-down"] = value; }
+    get { return GetValue<long>("alt-speed-down"); }
+    set { this["alt-speed-down"] = value; }
   }
 
   /// <summary>
@@ -20,7 +21,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public bool AlternativeSpeedEnabled
   {
-    get { return GetValue<bool>("alt-speed-enabled"); } set { this["alt-speed-enabled"] = value; }
+    get { return GetValue<bool>("alt-speed-enabled"); }
+    set { this["alt-speed-enabled"] = value; }
   }
 
   /// <summary>
@@ -28,7 +30,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public long AlternativeSpeedTimeBegin
   {
-    get { return GetValue<long>("alt-speed-time-begin"); } set { this["alt-speed-time-begin"] = value; }
+    get { return GetValue<long>("alt-speed-time-begin"); }
+    set { this["alt-speed-time-begin"] = value; }
   }
 
   /// <summary>
@@ -36,7 +39,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public bool AlternativeSpeedTimeEnabled
   {
-    get { return GetValue<bool>("alt-speed-time-enabled"); } set { this["bandwidthPriority"] = value; }
+    get { return GetValue<bool>("alt-speed-time-enabled"); }
+    set { this["bandwidthPriority"] = value; }
   }
 
   /// <summary>
@@ -44,7 +48,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public long AlternativeSpeedTimeEnd
   {
-    get { return GetValue<long>("alt-speed-time-end"); } set { this["alt-speed-time-end"] = value; }
+    get { return GetValue<long>("alt-speed-time-end"); }
+    set { this["alt-speed-time-end"] = value; }
   }
 
   /// <summary>
@@ -52,7 +57,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public long AlternativeSpeedTimeDay
   {
-    get { return GetValue<long>("alt-speed-time-day"); } set { this["alt-speed-time-day"] = value; }
+    get { return GetValue<long>("alt-speed-time-day"); }
+    set { this["alt-speed-time-day"] = value; }
   }
 
   /// <summary>
@@ -60,7 +66,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public long AlternativeSpeedUp
   {
-    get { return GetValue<long>("alt-speed-up"); } set { this["alt-speed-up"] = value; }
+    get { return GetValue<long>("alt-speed-up"); }
+    set { this["alt-speed-up"] = value; }
   }
 
   /// <summary>
@@ -68,7 +75,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public string BlocklistUrl
   {
-    get { return GetValue<string>("blocklist-url"); } set { this["blocklist-url"] = value; }
+    get { return GetValue<string>("blocklist-url"); }
+    set { this["blocklist-url"] = value; }
   }
 
   /// <summary>
@@ -76,7 +84,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public bool BlocklistEnabled
   {
-    get { return GetValue<bool>("blocklist-enabled"); } set { this["blocklist-enabled"] = value; }
+    get { return GetValue<bool>("blocklist-enabled"); }
+    set { this["blocklist-enabled"] = value; }
   }
 
   /// <summary>
@@ -84,7 +93,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public long CacheSizeMb
   {
-    get { return GetValue<long>("cache-size-mb"); } set { this["cache-size-mb"] = value; }
+    get { return GetValue<long>("cache-size-mb"); }
+    set { this["cache-size-mb"] = value; }
   }
 
   /// <summary>
@@ -92,7 +102,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public string DefaultTrackers
   {
-    get { return GetValue<string>("default-trackers"); } set { this["default-trackers"] = value; }
+    get { return GetValue<string>("default-trackers"); }
+    set { this["default-trackers"] = value; }
   }
 
   /// <summary>
@@ -100,7 +111,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public string DownloadDirectory
   {
-    get { return GetValue<string>("download-dir"); } set { this["download-dir"] = value; }
+    get { return GetValue<string>("download-dir"); }
+    set { this["download-dir"] = value; }
   }
 
   /// <summary>
@@ -108,7 +120,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public long DownloadQueueSize
   {
-    get { return GetValue<long>("download-queue-size"); } set { this["download-queue-size"] = value; }
+    get { return GetValue<long>("download-queue-size"); }
+    set { this["download-queue-size"] = value; }
   }
 
   /// <summary>
@@ -116,7 +129,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public bool DownloadQueueEnabled
   {
-    get { return GetValue<bool>("download-queue-enabled"); } set { this["download-queue-enabled"] = value; }
+    get { return GetValue<bool>("download-queue-enabled"); }
+    set { this["download-queue-enabled"] = value; }
   }
 
   /// <summary>
@@ -124,7 +138,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public bool DhtEnabled
   {
-    get { return GetValue<bool>("dht-enabled"); } set { this["dht-enabled"] = value; }
+    get { return GetValue<bool>("dht-enabled"); }
+    set { this["dht-enabled"] = value; }
   }
 
   /// <summary>
@@ -132,7 +147,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public string Encryption
   {
-    get { return GetValue<string>("encryption"); } set { this["encryption"] = value; }
+    get { return GetValue<string>("encryption"); }
+    set { this["encryption"] = value; }
   }
 
   /// <summary>
@@ -140,7 +156,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public long IdleSeedingLimit
   {
-    get { return GetValue<long>("idle-seeding-limit"); } set { this["idle-seeding-limit"] = value; }
+    get { return GetValue<long>("idle-seeding-limit"); }
+    set { this["idle-seeding-limit"] = value; }
   }
 
   /// <summary>
@@ -148,7 +165,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public bool IdleSeedingLimitEnabled
   {
-    get { return GetValue<bool>("idle-seeding-limit-enabled"); } set { this["idle-seeding-limit-enabled"] = value; }
+    get { return GetValue<bool>("idle-seeding-limit-enabled"); }
+    set { this["idle-seeding-limit-enabled"] = value; }
   }
 
   /// <summary>
@@ -156,7 +174,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public string IncompleteDirectory
   {
-    get { return GetValue<string>("incomplete-dir"); } set { this["incomplete-dir"] = value; }
+    get { return GetValue<string>("incomplete-dir"); }
+    set { this["incomplete-dir"] = value; }
   }
 
   /// <summary>
@@ -164,7 +183,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public bool IncompleteDirectoryEnabled
   {
-    get { return GetValue<bool>("incomplete-dir-enabled"); } set { this["incomplete-dir-enabled"] = value; }
+    get { return GetValue<bool>("incomplete-dir-enabled"); }
+    set { this["incomplete-dir-enabled"] = value; }
   }
 
   /// <summary>
@@ -172,7 +192,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public bool LpdEnabled
   {
-    get { return GetValue<bool>("lpd-enabled"); } set { this["lpd-enabled"] = value; }
+    get { return GetValue<bool>("lpd-enabled"); }
+    set { this["lpd-enabled"] = value; }
   }
 
   /// <summary>
@@ -180,7 +201,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public long PeerLimitGlobal
   {
-    get { return GetValue<long>("peer-limit-global"); } set { this["peer-limit-global"] = value; }
+    get { return GetValue<long>("peer-limit-global"); }
+    set { this["peer-limit-global"] = value; }
   }
 
   /// <summary>
@@ -188,7 +210,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public long PeerLimitPerTorrent
   {
-    get { return GetValue<long>("peer-limit-per-torrent"); } set { this["peer-limit-per-torrent"] = value; }
+    get { return GetValue<long>("peer-limit-per-torrent"); }
+    set { this["peer-limit-per-torrent"] = value; }
   }
 
   /// <summary>
@@ -196,7 +219,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public bool PexEnabled
   {
-    get { return GetValue<bool>("pex-enabled"); } set { this["pex-enabled"] = value; }
+    get { return GetValue<bool>("pex-enabled"); }
+    set { this["pex-enabled"] = value; }
   }
 
   /// <summary>
@@ -204,7 +228,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public long PeerPort
   {
-    get { return GetValue<long>("peer-port"); } set { this["peer-port"] = value; }
+    get { return GetValue<long>("peer-port"); }
+    set { this["peer-port"] = value; }
   }
 
   /// <summary>
@@ -212,7 +237,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public bool PeerPortRandomOnStart
   {
-    get { return GetValue<bool>("peer-port-random-on-start"); } set { this["peer-port-random-on-start"] = value; }
+    get { return GetValue<bool>("peer-port-random-on-start"); }
+    set { this["peer-port-random-on-start"] = value; }
   }
 
   /// <summary>
@@ -220,7 +246,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public bool PortForwardingEnabled
   {
-    get { return GetValue<bool>("port-forwarding-enabled"); } set { this["port-forwarding-enabled"] = value; }
+    get { return GetValue<bool>("port-forwarding-enabled"); }
+    set { this["port-forwarding-enabled"] = value; }
   }
 
   /// <summary>
@@ -228,7 +255,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public bool QueueStalledEnabled
   {
-    get { return GetValue<bool>("queue-stalled-enabled"); } set { this["queue-stalled-enabled"] = value; }
+    get { return GetValue<bool>("queue-stalled-enabled"); }
+    set { this["queue-stalled-enabled"] = value; }
   }
 
   /// <summary>
@@ -236,7 +264,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public long QueueStalledMinutes
   {
-    get { return GetValue<long>("queue-stalled-minutes"); } set { this["queue-stalled-minutes"] = value; }
+    get { return GetValue<long>("queue-stalled-minutes"); }
+    set { this["queue-stalled-minutes"] = value; }
   }
 
   /// <summary>
@@ -244,7 +273,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public bool RenamePartialFiles
   {
-    get { return GetValue<bool>("rename-partial-files"); } set { this["rename-partial-files"] = value; }
+    get { return GetValue<bool>("rename-partial-files"); }
+    set { this["rename-partial-files"] = value; }
   }
 
   /// <summary>
@@ -252,7 +282,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public string ScriptTorrentAddedFilename
   {
-    get { return GetValue<string>("script-torrent-added-filename"); } set { this["script-torrent-added-filename"] = value; }
+    get { return GetValue<string>("script-torrent-added-filename"); }
+    set { this["script-torrent-added-filename"] = value; }
   }
 
   /// <summary>
@@ -260,7 +291,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public bool ScriptTorrentAddedEnabled
   {
-    get { return GetValue<bool>("script-torrent-added-enabled"); } set { this["script-torrent-added-enabled"] = value; }
+    get { return GetValue<bool>("script-torrent-added-enabled"); }
+    set { this["script-torrent-added-enabled"] = value; }
   }
 
   /// <summary>
@@ -268,7 +300,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public string ScriptTorrentDoneFilename
   {
-    get { return GetValue<string>("script-torrent-done-filename"); } set { this["script-torrent-done-filename"] = value; }
+    get { return GetValue<string>("script-torrent-done-filename"); }
+    set { this["script-torrent-done-filename"] = value; }
   }
 
   /// <summary>
@@ -276,7 +309,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public bool ScriptTorrentDoneEnabled
   {
-    get { return GetValue<bool>("script-torrent-done-enabled"); } set { this["script-torrent-done-enabled"] = value; }
+    get { return GetValue<bool>("script-torrent-done-enabled"); }
+    set { this["script-torrent-done-enabled"] = value; }
   }
 
   /// <summary>
@@ -284,7 +318,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public string ScriptTorrentDoneSeedingFilename
   {
-    get { return GetValue<string>("script-torrent-done-seeding-filename"); } set { this["script-torrent-done-seeding-filename"] = value; }
+    get { return GetValue<string>("script-torrent-done-seeding-filename"); }
+    set { this["script-torrent-done-seeding-filename"] = value; }
   }
 
   /// <summary>
@@ -292,7 +327,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public bool ScriptTorrentDoneSeedingEnabled
   {
-    get { return GetValue<bool>("script-torrent-done-seeding-enabled"); } set { this["script-torrent-done-seeding-enabled"] = value; }
+    get { return GetValue<bool>("script-torrent-done-seeding-enabled"); }
+    set { this["script-torrent-done-seeding-enabled"] = value; }
   }
 
   /// <summary>
@@ -300,7 +336,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public double SeedRatioLimit
   {
-    get { return GetValue<long>("seedRatioLimit"); } set { this["seedRatioLimit"] = value; }
+    get { return GetValue<long>("seedRatioLimit"); }
+    set { this["seedRatioLimit"] = value; }
   }
 
   /// <summary>
@@ -308,7 +345,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public bool SeedRatioLimited
   {
-    get { return GetValue<bool>("seedRatioLimited"); } set { this["seedRatioLimited"] = value; }
+    get { return GetValue<bool>("seedRatioLimited"); }
+    set { this["seedRatioLimited"] = value; }
   }
 
   /// <summary>
@@ -316,7 +354,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public long SeedQueueSize
   {
-    get { return GetValue<long>("seed-queue-size"); } set { this["seed-queue-size"] = value; }
+    get { return GetValue<long>("seed-queue-size"); }
+    set { this["seed-queue-size"] = value; }
   }
 
   /// <summary>
@@ -324,7 +363,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public bool SeedQueueEnabled
   {
-    get { return GetValue<bool>("seed-queue-enabled"); } set { this["seed-queue-enabled"] = value; }
+    get { return GetValue<bool>("seed-queue-enabled"); }
+    set { this["seed-queue-enabled"] = value; }
   }
 
   /// <summary>
@@ -332,7 +372,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public long SpeedLimitDown
   {
-    get { return GetValue<long>("speed-limit-down"); } set { this["speed-limit-down"] = value; }
+    get { return GetValue<long>("speed-limit-down"); }
+    set { this["speed-limit-down"] = value; }
   }
 
   /// <summary>
@@ -340,7 +381,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public bool SpeedLimitDownEnabled
   {
-    get { return GetValue<bool>("speed-limit-down-enabled"); } set { this["speed-limit-down-enabled"] = value; }
+    get { return GetValue<bool>("speed-limit-down-enabled"); }
+    set { this["speed-limit-down-enabled"] = value; }
   }
 
   /// <summary>
@@ -348,7 +390,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public long SpeedLimitUp
   {
-    get { return GetValue<long>("speed-limit-up"); } set { this["speed-limit-up"] = value; }
+    get { return GetValue<long>("speed-limit-up"); }
+    set { this["speed-limit-up"] = value; }
   }
 
   /// <summary>
@@ -356,7 +399,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public bool SpeedLimitUpEnabled
   {
-    get { return GetValue<bool>("speed-limit-up-enabled"); } set { this["speed-limit-up-enabled"] = value; }
+    get { return GetValue<bool>("speed-limit-up-enabled"); }
+    set { this["speed-limit-up-enabled"] = value; }
   }
 
   /// <summary>
@@ -364,7 +408,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public bool StartAddedTorrents
   {
-    get { return GetValue<bool>("start-added-torrents"); } set { this["start-added-torrents"] = value; }
+    get { return GetValue<bool>("start-added-torrents"); }
+    set { this["start-added-torrents"] = value; }
   }
 
   /// <summary>
@@ -372,7 +417,8 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public bool TrashOriginalTorrentFiles
   {
-    get { return GetValue<bool>("trash-original-torrent-files"); } set { this["trash-original-torrent-files"] = value; }
+    get { return GetValue<bool>("trash-original-torrent-files"); }
+    set { this["trash-original-torrent-files"] = value; }
   }
 
   /// <summary>
@@ -380,6 +426,7 @@ public class SessionSettings : ArgumentsBase
   /// </summary>
   public bool UtpEnabled
   {
-    get { return GetValue<bool>("utp-enabled"); } set { this["utp-enabled"] = value; }
+    get { return GetValue<bool>("utp-enabled"); }
+    set { this["utp-enabled"] = value; }
   }
 }

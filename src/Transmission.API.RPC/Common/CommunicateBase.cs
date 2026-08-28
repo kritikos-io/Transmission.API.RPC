@@ -10,7 +10,7 @@ using Kritikos.Transmission.API.RPC.Entity;
 /// </summary>
 public abstract class CommunicateBase
 {
-  private static readonly JsonSerializerOptions indentedOptions = new()
+  private static readonly JsonSerializerOptions IndentedOptions = new()
   {
     WriteIndented = true,
   };
@@ -43,7 +43,7 @@ public abstract class CommunicateBase
   /// <returns></returns>
   public virtual string ToJson()
   {
-    return JsonSerializer.Serialize(this, GetType(), indentedOptions);
+    return JsonSerializer.Serialize(this, GetType(), IndentedOptions);
   }
 
   /// <summary>

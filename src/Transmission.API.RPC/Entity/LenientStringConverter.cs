@@ -1,6 +1,5 @@
 namespace Kritikos.Transmission.API.RPC.Entity;
 
-#nullable enable
 using System.Text.Json;
 using System.Text.Json.Serialization;
 

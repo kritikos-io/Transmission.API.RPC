@@ -12,7 +12,8 @@ public class BandwidthGroupSettings : ArgumentsBase
   /// </summary>
   public bool HonorsSessionLimits
   {
-    get { return GetValue<bool>("honorsSessionLimits"); } set { this["honorsSessionLimits"] = value; }
+    get { return GetValue<bool>("honorsSessionLimits"); }
+    set { this["honorsSessionLimits"] = value; }
   }
 
   /// <summary>
@@ -20,7 +21,8 @@ public class BandwidthGroupSettings : ArgumentsBase
   /// </summary>
   public string Name
   {
-    get { return GetValue<string>("name"); } set { this["name"] = value; }
+    get { return GetValue<string>("name"); }
+    set { this["name"] = value; }
   }
 
   /// <summary>
@@ -28,7 +30,8 @@ public class BandwidthGroupSettings : ArgumentsBase
   /// </summary>
   public long SpeedLimitDown
   {
-    get { return GetValue<long>("speed-limit-down"); } set { this["speed-limit-down"] = value; }
+    get { return GetValue<long>("speed-limit-down"); }
+    set { this["speed-limit-down"] = value; }
   }
 
   /// <summary>
@@ -36,7 +39,8 @@ public class BandwidthGroupSettings : ArgumentsBase
   /// </summary>
   public bool SpeedLimitDownEnabled
   {
-    get { return GetValue<bool>("speed-limit-down-enabled"); } set { this["speed-limit-down-enabled"] = value; }
+    get { return GetValue<bool>("speed-limit-down-enabled"); }
+    set { this["speed-limit-down-enabled"] = value; }
   }
 
   /// <summary>
@@ -44,7 +48,8 @@ public class BandwidthGroupSettings : ArgumentsBase
   /// </summary>
   public long SpeedLimitUp
   {
-    get { return GetValue<long>("speed-limit-up"); } set { this["speed-limit-up"] = value; }
+    get { return GetValue<long>("speed-limit-up"); }
+    set { this["speed-limit-up"] = value; }
   }
 
   /// <summary>
@@ -52,6 +57,7 @@ public class BandwidthGroupSettings : ArgumentsBase
   /// </summary>
   public bool SpeedLimitUpEnabled
   {
-    get { return GetValue<bool>("speed-limit-up-enabled"); } set { this["speed-limit-up-enabled"] = value; }
+    get { return GetValue<bool>("speed-limit-up-enabled"); }
+    set { this["speed-limit-up-enabled"] = value; }
   }
 }

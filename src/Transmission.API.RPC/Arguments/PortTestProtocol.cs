@@ -1,4 +1,4 @@
-﻿namespace Kritikos.Transmission.API.RPC.Arguments;
+namespace Kritikos.Transmission.API.RPC.Arguments;
 
 /// <summary>
 /// Which protocol was used for the port test.

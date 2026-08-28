@@ -2,6 +2,7 @@ namespace Kritikos.Transmission.API.RPC.Test;
 
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
+
 using Kritikos.Transmission.API.RPC.Arguments;
 using Kritikos.Transmission.API.RPC.Entity;
 
@@ -314,9 +315,6 @@ public class MethodsTest
   // subsequent torrent-get-by-id queries in the same shared fixture
   // sporadically return empty results. Running it in this collection
   // would corrupt every test that executes afterwards.
-
-
-
   [Fact]
   public async Task TorrentQueueMoveBottom_Test()
   {
